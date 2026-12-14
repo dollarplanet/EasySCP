@@ -119,6 +119,17 @@ VERSION=1.2.3 ./scripts/publish-appimage.sh
 APPIMAGETOOL=/path/to/appimagetool ./scripts/publish-appimage.sh
 ```
 
+### 🚀 Automated releases
+
+Pushing a tag matching `v{number}.{number}.{number}` (for example `v1.2.3`) triggers the **Release** GitHub Actions workflow, which builds the Windows executable and Linux AppImage and attaches both to a new GitHub Release:
+
+```bash
+git tag v1.2.3
+git push origin v1.2.3
+```
+
+Tags that do not match this pattern are ignored.
+
 ## 🖥️ Usage
 
 1. **Add a VPS profile** — Click **+ Add VPS** in the sidebar. Fill in the name, host/IP, SSH port, username, and authentication method:
