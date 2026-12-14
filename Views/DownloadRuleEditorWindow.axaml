@@ -28,7 +28,19 @@
                         <TextBox Text="{Binding RemoteDirectory}" PlaceholderText="/var/log/nginx/" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Margin="10,0,0,0">
-                        <TextBlock Text="Nama / Pola File" Classes="label" />
+                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,10,0,0">
+                            <TextBlock Text="Nama / Pola File" Classes="label" Margin="0" VerticalAlignment="Center" />
+                            <Button Content="?"
+                                    Classes="small"
+                                    Width="22" Height="22"
+                                    Padding="0"
+                                    CornerRadius="11"
+                                    HorizontalContentAlignment="Center"
+                                    VerticalContentAlignment="Center"
+                                    Focusable="False"
+                                    ToolTip.Tip="Panduan glob &amp; placeholder tanggal"
+                                    Click="FileNamePatternHelp_Click" />
+                        </StackPanel>
                         <TextBox Text="{Binding FileNamePattern}" PlaceholderText="access_*.log atau export_{yyyy-MM-dd}.tar.gz" />
                     </StackPanel>
                 </Grid>
@@ -38,8 +50,6 @@
                     <TextBox Text="{Binding LocalDownloadDirectory}" PlaceholderText="/home/user/EasySCP/downloads" />
                     <Button Grid.Column="1" Content="Browse..." Click="BrowseFolder_Click" Margin="8,0,0,0" />
                 </Grid>
-                <TextBlock Text="Placeholder tanggal yang didukung: {yyyy}, {MM}, {dd}, {yyyy-MM-dd}, dan format tanggal .NET lainnya."
-                           Classes="small muted" TextWrapping="Wrap" Margin="0,4,0,0" />
 
                 <StackPanel Orientation="Horizontal" Spacing="20" Margin="0,14,0,0">
                     <CheckBox Content="Rule aktif" IsChecked="{Binding IsEnabled}" />

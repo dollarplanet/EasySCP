@@ -46,4 +46,10 @@ public partial class DownloadRuleEditorWindow : Window
     {
         Close(false);
     }
+
+    private async void FileNamePatternHelp_Click(object? sender, RoutedEventArgs e)
+    {
+        var window = new FileNamePatternHelpWindow();
+        await window.ShowDialog(this);
+    }
 }

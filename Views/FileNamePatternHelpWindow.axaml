@@ -1,0 +1,101 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="560" d:DesignHeight="600"
+        x:Class="EasySCP.Views.FileNamePatternHelpWindow"
+        Title="Panduan Nama / Pola File"
+        Width="560"
+        MaxHeight="680"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner">
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollViewer Grid.Row="0" Padding="22,20">
+            <StackPanel Spacing="4">
+                <TextBlock Text="Panduan Nama / Pola File" Classes="h1" />
+                <TextBlock Text="Field ini menentukan file remote mana yang akan diunduh."
+                           Classes="muted" TextWrapping="Wrap" Margin="0,0,0,10" />
+
+                <TextBlock Text="Glob (pencocokan nama file)" Classes="h2" />
+                <TextBlock Text="Pola hanya dibandingkan dengan nama file (bukan path lengkap) dan bersifat case-sensitive."
+                           Classes="small muted" TextWrapping="Wrap" Margin="0,2,0,6" />
+
+                <Border Classes="panel" Padding="12">
+                    <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="110,*">
+                            <TextBlock Text="*" FontFamily="Cascadia Mono,Consolas,monospace" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="1" Text="Nol atau lebih karakter. Contoh: access_*.log cocok dengan access_2026-12-14.log."
+                                       Classes="small" TextWrapping="Wrap" />
+                        </Grid>
+                        <Grid ColumnDefinitions="110,*">
+                            <TextBlock Text="?" FontFamily="Cascadia Mono,Consolas,monospace" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="1" Text="Tepat satu karakter. Contoh: app_?.zip cocok dengan app_1.zip, tidak cocok dengan app_10.zip."
+                                       Classes="small" TextWrapping="Wrap" />
+                        </Grid>
+                        <Grid ColumnDefinitions="110,*">
+                            <TextBlock Text="tanpa wildcard" FontFamily="Cascadia Mono,Consolas,monospace" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="1" Text="Nama file persis. Contoh: report.csv hanya cocok dengan report.csv."
+                                       Classes="small" TextWrapping="Wrap" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="Placeholder tanggal" Classes="h2" Margin="0,14,0,0" />
+                <TextBlock Text="Gunakan {format} dengan format tanggal .NET. Nilai diambil dari waktu lokal saat unduhan dijalankan dan memakai culture invariant."
+                           Classes="small muted" TextWrapping="Wrap" Margin="0,2,0,6" />
+
+                <Border Classes="panel" Padding="12">
+                    <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="150,*">
+                            <TextBlock Text="{}{yyyy}" FontFamily="Cascadia Mono,Consolas,monospace" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="1" Text="Tahun 4 digit, contoh 2026." Classes="small" TextWrapping="Wrap" />
+                        </Grid>
+                        <Grid ColumnDefinitions="150,*">
+                            <TextBlock Text="{}{MM}" FontFamily="Cascadia Mono,Consolas,monospace" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="1" Text="Bulan 2 digit, contoh 12." Classes="small" TextWrapping="Wrap" />
+                        </Grid>
+                        <Grid ColumnDefinitions="150,*">
+                            <TextBlock Text="{}{dd}" FontFamily="Cascadia Mono,Consolas,monospace" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="1" Text="Tanggal 2 digit, contoh 14." Classes="small" TextWrapping="Wrap" />
+                        </Grid>
+                        <Grid ColumnDefinitions="150,*">
+                            <TextBlock Text="{}{yyyy-MM-dd}" FontFamily="Cascadia Mono,Consolas,monospace" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="1" Text="Tanggal lengkap, contoh 2026-12-14." Classes="small" TextWrapping="Wrap" />
+                        </Grid>
+                        <Grid ColumnDefinitions="150,*">
+                            <TextBlock Text="{}{yyyyMMdd_HHmmss}" FontFamily="Cascadia Mono,Consolas,monospace" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="1" Text="Tanggal dan jam, contoh 20261214_011500." Classes="small" TextWrapping="Wrap" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="Contoh pola lengkap" Classes="h2" Margin="0,14,0,0" />
+                <Border Classes="panel" Padding="12">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="export_{yyyy-MM-dd}.tar.gz" FontFamily="Cascadia Mono,Consolas,monospace" Classes="small" TextWrapping="Wrap" />
+                        <TextBlock Text="backup-{yyyyMMdd}.zip" FontFamily="Cascadia Mono,Consolas,monospace" Classes="small" TextWrapping="Wrap" />
+                        <TextBlock Text="access_*.log" FontFamily="Cascadia Mono,Consolas,monospace" Classes="small" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="Catatan" Classes="h2" Margin="0,14,0,0" />
+                <StackPanel Spacing="4">
+                    <TextBlock Text="• Semua file yang cocok akan diunduh, diurutkan dari yang paling baru."
+                               Classes="small" TextWrapping="Wrap" />
+                    <TextBlock Text="• File disimpan dengan nama aslinya di folder download lokal."
+                               Classes="small" TextWrapping="Wrap" />
+                    <TextBlock Text="• Placeholder dengan format tidak valid dibiarkan apa adanya."
+                               Classes="small" TextWrapping="Wrap" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="1" Padding="16,12" BorderBrush="#22808080" BorderThickness="0,1,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                <Button Content="Mengerti" Classes="primary" Click="Close_Click" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
