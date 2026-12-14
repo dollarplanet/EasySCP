@@ -1,0 +1,116 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="660" d:DesignHeight="720"
+        x:Class="EasySCP.Views.UsageGuideWindow"
+        Title="{DynamicResource UsageGuide_WindowTitle}"
+        Width="660"
+        MaxHeight="720"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner">
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollViewer Grid.Row="0" Padding="24,20">
+            <StackPanel Spacing="4">
+                <TextBlock Text="{DynamicResource UsageGuide_Heading}" Classes="h1" />
+                <TextBlock Text="{DynamicResource UsageGuide_Intro}"
+                           Classes="muted" TextWrapping="Wrap" Margin="0,0,0,10" />
+
+                <TextBlock Text="{DynamicResource UsageGuide_QuickStartHeading}" Classes="h2" Margin="0,4,0,4" />
+                <Border Classes="panel" Padding="14">
+                    <StackPanel Spacing="14">
+                        <Grid ColumnDefinitions="26,*">
+                            <Border Width="22" Height="22" CornerRadius="11" Background="#2F6FED" VerticalAlignment="Top">
+                                <TextBlock Text="1" Foreground="White" FontSize="11" FontWeight="Bold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Spacing="2">
+                                <TextBlock Text="{DynamicResource UsageGuide_Step1Title}" FontWeight="SemiBold" />
+                                <TextBlock Text="{DynamicResource UsageGuide_Step1Body}" Classes="small muted"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="26,*">
+                            <Border Width="22" Height="22" CornerRadius="11" Background="#2F6FED" VerticalAlignment="Top">
+                                <TextBlock Text="2" Foreground="White" FontSize="11" FontWeight="Bold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Spacing="2">
+                                <TextBlock Text="{DynamicResource UsageGuide_Step2Title}" FontWeight="SemiBold" />
+                                <TextBlock Text="{DynamicResource UsageGuide_Step2Body}" Classes="small muted"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="26,*">
+                            <Border Width="22" Height="22" CornerRadius="11" Background="#2F6FED" VerticalAlignment="Top">
+                                <TextBlock Text="3" Foreground="White" FontSize="11" FontWeight="Bold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Spacing="2">
+                                <TextBlock Text="{DynamicResource UsageGuide_Step3Title}" FontWeight="SemiBold" />
+                                <TextBlock Text="{DynamicResource UsageGuide_Step3Body}" Classes="small muted"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="26,*">
+                            <Border Width="22" Height="22" CornerRadius="11" Background="#2F6FED" VerticalAlignment="Top">
+                                <TextBlock Text="4" Foreground="White" FontSize="11" FontWeight="Bold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Spacing="2">
+                                <TextBlock Text="{DynamicResource UsageGuide_Step4Title}" FontWeight="SemiBold" />
+                                <TextBlock Text="{DynamicResource UsageGuide_Step4Body}" Classes="small muted"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="26,*">
+                            <Border Width="22" Height="22" CornerRadius="11" Background="#2F6FED" VerticalAlignment="Top">
+                                <TextBlock Text="5" Foreground="White" FontSize="11" FontWeight="Bold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Spacing="2">
+                                <TextBlock Text="{DynamicResource UsageGuide_Step5Title}" FontWeight="SemiBold" />
+                                <TextBlock Text="{DynamicResource UsageGuide_Step5Body}" Classes="small muted"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="{DynamicResource UsageGuide_PanelsHeading}" Classes="h2" Margin="0,16,0,4" />
+                <TextBlock Text="{DynamicResource UsageGuide_PanelsBody}"
+                           Classes="small muted" TextWrapping="Wrap" />
+
+                <TextBlock Text="{DynamicResource UsageGuide_RequirementsHeading}" Classes="h2" Margin="0,16,0,4" />
+                <Border Classes="panel" Padding="14">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="{DynamicResource UsageGuide_ReqOs}" Classes="small" TextWrapping="Wrap" />
+                        <TextBlock Text="{DynamicResource UsageGuide_ReqSelfContained}" Classes="small" TextWrapping="Wrap" />
+                        <TextBlock Text="{DynamicResource UsageGuide_ReqNoSshTools}" Classes="small" TextWrapping="Wrap" />
+                        <TextBlock Text="{DynamicResource UsageGuide_ReqVps}" Classes="small" TextWrapping="Wrap" />
+                        <TextBlock Text="{DynamicResource UsageGuide_ReqNoExtraInfra}" Classes="small" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="{DynamicResource UsageGuide_TipsHeading}" Classes="h2" Margin="0,16,0,4" />
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{DynamicResource UsageGuide_Tip1}" Classes="small" TextWrapping="Wrap" />
+                    <TextBlock Text="{DynamicResource UsageGuide_Tip2}" Classes="small" TextWrapping="Wrap" />
+                    <TextBlock Text="{DynamicResource UsageGuide_Tip3}" Classes="small" TextWrapping="Wrap" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="1" Padding="16,12" BorderBrush="#22808080" BorderThickness="0,1,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                <Button Content="{DynamicResource UsageGuide_Close}" Classes="primary" Click="Close_Click" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

@@ -433,6 +433,19 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private async Task OpenUsageGuideAsync()
+    {
+        try
+        {
+            await _dialogService.ShowUsageGuideAsync();
+        }
+        catch (Exception ex)
+        {
+            SetStatus("Status_OpenUsageGuideFailed", ex.Message);
+        }
+    }
+
+    [RelayCommand]
     private async Task OpenLogViewerAsync()
     {
         try

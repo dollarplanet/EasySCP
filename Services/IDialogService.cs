@@ -13,4 +13,6 @@ public interface IDialogService
     Task ShowMessageAsync(string title, string message);
 
     Task ShowLogViewerAsync(IReadOnlyList<TransferLogRecord> logs);
+
+    Task ShowUsageGuideAsync();
 }

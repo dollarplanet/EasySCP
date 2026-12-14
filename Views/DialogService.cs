@@ -47,4 +47,10 @@ public sealed class DialogService : IDialogService
         var window = new LogViewerWindow(new LogViewerViewModel(logs));
         await window.ShowDialog<bool>(_owner);
     }
+
+    public async Task ShowUsageGuideAsync()
+    {
+        var window = new UsageGuideWindow();
+        await window.ShowDialog<bool>(_owner);
+    }
 }
