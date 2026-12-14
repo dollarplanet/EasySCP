@@ -14,7 +14,7 @@
         WindowStartupLocation="CenterOwner">
 
     <Grid RowDefinitions="Auto,*,Auto">
-        <Border Grid.Row="0" Padding="18,14" BorderBrush="#22808080" BorderThickness="0,0,0,1">
+        <Border Grid.Row="0" Padding="18,14" BorderBrush="{DynamicResource AppHeaderBorder}" BorderThickness="0,0,0,1">
             <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto">
                 <StackPanel>
                     <TextBlock Text="{DynamicResource LogViewer_Heading}" Classes="h1" />
@@ -70,7 +70,7 @@
             </ListBox.ItemTemplate>
         </ListBox>
 
-        <Border Grid.Row="2" Padding="16,12" BorderBrush="#22808080" BorderThickness="0,1,0,0">
+        <Border Grid.Row="2" Padding="16,12" BorderBrush="{DynamicResource AppHeaderBorder}" BorderThickness="0,1,0,0">
             <Button Content="{DynamicResource Common_Close}" Click="Close_Click" HorizontalAlignment="Right" Classes="primary" />
         </Border>
     </Grid>

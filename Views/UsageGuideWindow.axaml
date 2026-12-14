@@ -22,7 +22,7 @@
                 <Border Classes="panel" Padding="14">
                     <StackPanel Spacing="14">
                         <Grid ColumnDefinitions="26,*">
-                            <Border Width="22" Height="22" CornerRadius="11" Background="#2F6FED" VerticalAlignment="Top">
+                            <Border Width="22" Height="22" CornerRadius="11" Background="{DynamicResource AppAccent}" VerticalAlignment="Top">
                                 <TextBlock Text="1" Foreground="White" FontSize="11" FontWeight="Bold"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
@@ -34,7 +34,7 @@
                         </Grid>
 
                         <Grid ColumnDefinitions="26,*">
-                            <Border Width="22" Height="22" CornerRadius="11" Background="#2F6FED" VerticalAlignment="Top">
+                            <Border Width="22" Height="22" CornerRadius="11" Background="{DynamicResource AppAccent}" VerticalAlignment="Top">
                                 <TextBlock Text="2" Foreground="White" FontSize="11" FontWeight="Bold"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
@@ -46,7 +46,7 @@
                         </Grid>
 
                         <Grid ColumnDefinitions="26,*">
-                            <Border Width="22" Height="22" CornerRadius="11" Background="#2F6FED" VerticalAlignment="Top">
+                            <Border Width="22" Height="22" CornerRadius="11" Background="{DynamicResource AppAccent}" VerticalAlignment="Top">
                                 <TextBlock Text="3" Foreground="White" FontSize="11" FontWeight="Bold"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
@@ -58,7 +58,7 @@
                         </Grid>
 
                         <Grid ColumnDefinitions="26,*">
-                            <Border Width="22" Height="22" CornerRadius="11" Background="#2F6FED" VerticalAlignment="Top">
+                            <Border Width="22" Height="22" CornerRadius="11" Background="{DynamicResource AppAccent}" VerticalAlignment="Top">
                                 <TextBlock Text="4" Foreground="White" FontSize="11" FontWeight="Bold"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
@@ -70,7 +70,7 @@
                         </Grid>
 
                         <Grid ColumnDefinitions="26,*">
-                            <Border Width="22" Height="22" CornerRadius="11" Background="#2F6FED" VerticalAlignment="Top">
+                            <Border Width="22" Height="22" CornerRadius="11" Background="{DynamicResource AppAccent}" VerticalAlignment="Top">
                                 <TextBlock Text="5" Foreground="White" FontSize="11" FontWeight="Bold"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
@@ -107,7 +107,7 @@
             </StackPanel>
         </ScrollViewer>
 
-        <Border Grid.Row="1" Padding="16,12" BorderBrush="#22808080" BorderThickness="0,1,0,0">
+        <Border Grid.Row="1" Padding="16,12" BorderBrush="{DynamicResource AppHeaderBorder}" BorderThickness="0,1,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
                 <Button Content="{DynamicResource UsageGuide_Close}" Classes="primary" Click="Close_Click" />
             </StackPanel>

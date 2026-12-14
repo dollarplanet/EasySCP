@@ -81,6 +81,54 @@ public sealed class JsonConfigStoreTests
     }
 
     [Fact]
+    public async Task LoadConfig_DefaultsThemeToSystem()
+    {
+        using var directory = new TempDirectory();
+        using var store = CreateStore(directory.Path);
+
+        var loaded = await store.LoadAsync();
+
+        Assert.Equal(ThemeService.System, loaded.Theme);
+    }
+
+    [Theory]
+    [InlineData(ThemeService.Light)]
+    [InlineData(ThemeService.Dark)]
+    [InlineData(ThemeService.Hacker)]
+    public async Task SaveAndLoad_PersistsTheme(string theme)
+    {
+        using var directory = new TempDirectory();
+        using var store = CreateStore(directory.Path);
+
+        var settings = BuildSettings();
+        settings.Theme = theme;
+        await store.SaveConfigAsync(settings);
+
+        using var reopened = CreateStore(directory.Path);
+        var loaded = await reopened.LoadAsync();
+
+        Assert.Equal(theme, loaded.Theme);
+    }
+
+    [Fact]
+    public async Task LoadConfig_NormalizesUnknownThemeToSystem()
+    {
+        using var directory = new TempDirectory();
+        using var store = CreateStore(directory.Path);
+        await File.WriteAllTextAsync(store.ConfigFilePath, """
+            {
+              "theme": "midnight",
+              "vpsProfiles": [],
+              "downloadRules": []
+            }
+            """);
+
+        var loaded = await store.LoadAsync();
+
+        Assert.Equal(ThemeService.System, loaded.Theme);
+    }
+
+    [Fact]
     public async Task SaveLogs_WritesSeparateLogFile()
     {
         using var directory = new TempDirectory();

@@ -93,6 +93,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public IReadOnlyList<LanguageOption> Languages => LocalizationService.Instance.Languages;
 
+    public string CurrentTheme => ThemeService.Normalize(_settings?.Theme);
+
     public string SchedulerStatus => LocalizationService.Instance[
         _schedulerActive ? "Main_SchedulerActive" : "Main_SchedulerInactive"];
 
@@ -141,6 +143,7 @@ public partial class MainWindowViewModel : ObservableObject
         }
 
         LocalizationService.Instance.SetLanguage(_settings.Language);
+        ThemeService.Apply(_settings.Theme);
         if (!string.Equals(
                 _settings.Language,
                 LocalizationService.Instance.CurrentLanguage.Code,
@@ -751,6 +754,24 @@ public partial class MainWindowViewModel : ObservableObject
         {
             SelectedLanguage = language;
         }
+    }
+
+    public void SetTheme(string theme)
+    {
+        if (_settings is null)
+        {
+            return;
+        }
+
+        var normalized = ThemeService.Normalize(theme);
+        if (string.Equals(_settings.Theme, normalized, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _settings.Theme = normalized;
+        OnPropertyChanged(nameof(CurrentTheme));
+        _ = SaveAsync();
     }
 
     partial void OnSelectedLanguageChanged(LanguageOption value)

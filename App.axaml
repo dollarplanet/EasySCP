@@ -1,5 +1,6 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="using:EasySCP.Services"
              x:Class="EasySCP.App"
              RequestedThemeVariant="Default">
     <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
@@ -8,10 +9,237 @@
         <ResourceDictionary>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="BottomPanelBackground" Color="#EFEFEF" />
+                    <SolidColorBrush x:Key="AppWindowBackground" Color="#F3F3F3" />
+                    <SolidColorBrush x:Key="AppHeaderBorder" Color="#22808080" />
+                    <SolidColorBrush x:Key="AppCardBackground" Color="#12808080" />
+                    <SolidColorBrush x:Key="AppCardBorder" Color="#24808080" />
+                    <SolidColorBrush x:Key="AppPanelBackground" Color="#0A808080" />
+                    <SolidColorBrush x:Key="AppPanelBorder" Color="#22808080" />
+                    <SolidColorBrush x:Key="AppBottomPanelBackground" Color="#EFEFEF" />
+                    <SolidColorBrush x:Key="AppBottomPanelBorder" Color="#33808080" />
+                    <SolidColorBrush x:Key="AppIconHoverBackground" Color="#26808080" />
+                    <SolidColorBrush x:Key="AppSplitter" Color="#2A808080" />
+                    <SolidColorBrush x:Key="AppAccent" Color="#2F6FED" />
+                    <SolidColorBrush x:Key="AppAccentBorder" Color="#5B91F5" />
+                    <SolidColorBrush x:Key="AppOnAccent" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="AppTabChipBackground" Color="#16808080" />
+                    <SolidColorBrush x:Key="AppTabChipBorder" Color="#2A808080" />
+                    <SolidColorBrush x:Key="AppTabChipHover" Color="#26808080" />
+                    <SolidColorBrush x:Key="AppTabChipSelectedBackground" Color="#2F6FED" />
+                    <SolidColorBrush x:Key="AppTabChipSelectedForeground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="AppTabTitle" Color="#B9C0C8" />
+                    <SolidColorBrush x:Key="AppTabCount" Color="#8A929A" />
+                    <SolidColorBrush x:Key="AppTabSelectedCount" Color="#DCE7FF" />
+                    <SolidColorBrush x:Key="AppStatusSuccess" Color="#1E8E3E" />
+                    <SolidColorBrush x:Key="AppStatusFailed" Color="#D13438" />
+                    <SolidColorBrush x:Key="AppStatusSkipped" Color="#B26A00" />
+                    <SolidColorBrush x:Key="AppStatusRunning" Color="#2F6FED" />
+                    <SolidColorBrush x:Key="AppStatusIdle" Color="#808080" />
+                    <SolidColorBrush x:Key="AppStatusQueued" Color="#9E9E9E" />
+                    <SolidColorBrush x:Key="AppError" Color="#D13438" />
+                    <SolidColorBrush x:Key="AppBadgeInactiveBackground" Color="#80808080" />
+                    <FontFamily x:Key="AppFontFamily">Inter</FontFamily>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="BottomPanelBackground" Color="#242424" />
+                    <SolidColorBrush x:Key="AppWindowBackground" Color="#1F1F1F" />
+                    <SolidColorBrush x:Key="AppHeaderBorder" Color="#22808080" />
+                    <SolidColorBrush x:Key="AppCardBackground" Color="#12808080" />
+                    <SolidColorBrush x:Key="AppCardBorder" Color="#24808080" />
+                    <SolidColorBrush x:Key="AppPanelBackground" Color="#0A808080" />
+                    <SolidColorBrush x:Key="AppPanelBorder" Color="#22808080" />
+                    <SolidColorBrush x:Key="AppBottomPanelBackground" Color="#242424" />
+                    <SolidColorBrush x:Key="AppBottomPanelBorder" Color="#33808080" />
+                    <SolidColorBrush x:Key="AppIconHoverBackground" Color="#26808080" />
+                    <SolidColorBrush x:Key="AppSplitter" Color="#2A808080" />
+                    <SolidColorBrush x:Key="AppAccent" Color="#2F6FED" />
+                    <SolidColorBrush x:Key="AppAccentBorder" Color="#5B91F5" />
+                    <SolidColorBrush x:Key="AppOnAccent" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="AppTabChipBackground" Color="#16808080" />
+                    <SolidColorBrush x:Key="AppTabChipBorder" Color="#2A808080" />
+                    <SolidColorBrush x:Key="AppTabChipHover" Color="#26808080" />
+                    <SolidColorBrush x:Key="AppTabChipSelectedBackground" Color="#2F6FED" />
+                    <SolidColorBrush x:Key="AppTabChipSelectedForeground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="AppTabTitle" Color="#B9C0C8" />
+                    <SolidColorBrush x:Key="AppTabCount" Color="#8A929A" />
+                    <SolidColorBrush x:Key="AppTabSelectedCount" Color="#DCE7FF" />
+                    <SolidColorBrush x:Key="AppStatusSuccess" Color="#1E8E3E" />
+                    <SolidColorBrush x:Key="AppStatusFailed" Color="#D13438" />
+                    <SolidColorBrush x:Key="AppStatusSkipped" Color="#B26A00" />
+                    <SolidColorBrush x:Key="AppStatusRunning" Color="#2F6FED" />
+                    <SolidColorBrush x:Key="AppStatusIdle" Color="#808080" />
+                    <SolidColorBrush x:Key="AppStatusQueued" Color="#9E9E9E" />
+                    <SolidColorBrush x:Key="AppError" Color="#D13438" />
+                    <SolidColorBrush x:Key="AppBadgeInactiveBackground" Color="#80808080" />
+                    <FontFamily x:Key="AppFontFamily">Inter</FontFamily>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="{x:Static services:ThemeService.HackerVariant}">
+                    <!-- App-specific surfaces -->
+                    <DrawingBrush x:Key="AppWindowBackground"
+                                  TileMode="Tile"
+                                  DestinationRect="0,0,32,32">
+                        <DrawingBrush.Drawing>
+                            <DrawingGroup>
+                                <GeometryDrawing Brush="#050A06">
+                                    <GeometryDrawing.Geometry>
+                                        <RectangleGeometry Rect="0,0,32,32" />
+                                    </GeometryDrawing.Geometry>
+                                </GeometryDrawing>
+                                <GeometryDrawing Brush="#122A16">
+                                    <GeometryDrawing.Geometry>
+                                        <GeometryGroup>
+                                            <RectangleGeometry Rect="0,0,32,1" />
+                                            <RectangleGeometry Rect="0,0,1,32" />
+                                        </GeometryGroup>
+                                    </GeometryDrawing.Geometry>
+                                </GeometryDrawing>
+                            </DrawingGroup>
+                        </DrawingBrush.Drawing>
+                    </DrawingBrush>
+                    <SolidColorBrush x:Key="AppHeaderBorder" Color="#1F5A2A" />
+                    <SolidColorBrush x:Key="AppCardBackground" Color="#0A170C" />
+                    <SolidColorBrush x:Key="AppCardBorder" Color="#1F5A2A" />
+                    <SolidColorBrush x:Key="AppPanelBackground" Color="#081209" />
+                    <SolidColorBrush x:Key="AppPanelBorder" Color="#1F5A2A" />
+                    <SolidColorBrush x:Key="AppBottomPanelBackground" Color="#061008" />
+                    <SolidColorBrush x:Key="AppBottomPanelBorder" Color="#1F5A2A" />
+                    <SolidColorBrush x:Key="AppIconHoverBackground" Color="#1A3D20" />
+                    <SolidColorBrush x:Key="AppSplitter" Color="#1F5A2A" />
+                    <SolidColorBrush x:Key="AppAccent" Color="#39FF14" />
+                    <SolidColorBrush x:Key="AppAccentBorder" Color="#6BFF4D" />
+                    <SolidColorBrush x:Key="AppOnAccent" Color="#051007" />
+                    <SolidColorBrush x:Key="AppTabChipBackground" Color="#0D1F10" />
+                    <SolidColorBrush x:Key="AppTabChipBorder" Color="#1F5A2A" />
+                    <SolidColorBrush x:Key="AppTabChipHover" Color="#16331B" />
+                    <SolidColorBrush x:Key="AppTabChipSelectedBackground" Color="#1F5A2A" />
+                    <SolidColorBrush x:Key="AppTabChipSelectedForeground" Color="#C8FFD4" />
+                    <SolidColorBrush x:Key="AppTabTitle" Color="#78C98A" />
+                    <SolidColorBrush x:Key="AppTabCount" Color="#4C7A55" />
+                    <SolidColorBrush x:Key="AppTabSelectedCount" Color="#C8FFD4" />
+                    <SolidColorBrush x:Key="AppStatusSuccess" Color="#39FF14" />
+                    <SolidColorBrush x:Key="AppStatusFailed" Color="#FF5C5C" />
+                    <SolidColorBrush x:Key="AppStatusSkipped" Color="#E9FF70" />
+                    <SolidColorBrush x:Key="AppStatusRunning" Color="#2BFF88" />
+                    <SolidColorBrush x:Key="AppStatusIdle" Color="#4C7A55" />
+                    <SolidColorBrush x:Key="AppStatusQueued" Color="#4C7A55" />
+                    <SolidColorBrush x:Key="AppError" Color="#FF5C5C" />
+                    <SolidColorBrush x:Key="AppBadgeInactiveBackground" Color="#1F5A2A" />
+                    <FontFamily x:Key="AppFontFamily">Cascadia Mono,Consolas,monospace</FontFamily>
+
+                    <!-- Fluent2 accent overrides -->
+                    <Color x:Key="SystemAccentColor">#FF39FF14</Color>
+                    <Color x:Key="SystemAccentColorLight1">#FF6BFF4D</Color>
+                    <Color x:Key="SystemAccentColorLight2">#FF2BFF88</Color>
+                    <Color x:Key="SystemAccentColorLight3">#FFC8FFD4</Color>
+                    <Color x:Key="SystemAccentColorDark1">#FF1FCC6A</Color>
+                    <Color x:Key="SystemAccentColorDark2">#FF128A45</Color>
+                    <Color x:Key="SystemAccentColorDark3">#FF0A4F28</Color>
+
+                    <!-- Fluent2 text -->
+                    <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#C8FFD4" />
+                    <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#9AE6A9" />
+                    <SolidColorBrush x:Key="TextFillColorTertiaryBrush" Color="#78C98A" />
+                    <SolidColorBrush x:Key="TextFillColorDisabledBrush" Color="#4C7A55" />
+                    <SolidColorBrush x:Key="TextFillColorInverseBrush" Color="#051007" />
+                    <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#39FF14" />
+                    <SolidColorBrush x:Key="AccentTextFillColorSecondaryBrush" Color="#2BFF88" />
+                    <SolidColorBrush x:Key="AccentTextFillColorTertiaryBrush" Color="#6BFF4D" />
+                    <SolidColorBrush x:Key="AccentTextFillColorDisabledBrush" Color="#1F5A2A" />
+                    <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#051007" />
+                    <SolidColorBrush x:Key="TextOnAccentFillColorSecondaryBrush" Color="#0A1F0F" />
+                    <SolidColorBrush x:Key="TextOnAccentFillColorSelectedTextBrush" Color="#051007" />
+                    <SolidColorBrush x:Key="TextOnAccentFillColorDisabledBrush" Color="#4C7A55" />
+
+                    <!-- Fluent2 control surfaces -->
+                    <SolidColorBrush x:Key="ApplicationPageBackgroundThemeBrush" Color="#050A06" />
+                    <SolidColorBrush x:Key="ControlFillColorDefaultBrush" Color="#0D1F10" />
+                    <SolidColorBrush x:Key="ControlFillColorSecondaryBrush" Color="#122A16" />
+                    <SolidColorBrush x:Key="ControlFillColorTertiaryBrush" Color="#0A170C" />
+                    <SolidColorBrush x:Key="ControlFillColorDisabledBrush" Color="#09140B" />
+                    <SolidColorBrush x:Key="ControlFillColorTransparentBrush" Color="#00000000" />
+                    <SolidColorBrush x:Key="ControlFillColorInputActiveBrush" Color="#0D1F10" />
+                    <SolidColorBrush x:Key="ControlSolidFillColorDefaultBrush" Color="#102414" />
+                    <SolidColorBrush x:Key="ControlStrongFillColorDefaultBrush" Color="#1A3D20" />
+                    <SolidColorBrush x:Key="ControlStrongFillColorDisabledBrush" Color="#122A16" />
+                    <SolidColorBrush x:Key="SubtleFillColorTransparentBrush" Color="#00000000" />
+                    <SolidColorBrush x:Key="SubtleFillColorSecondaryBrush" Color="#122A16" />
+                    <SolidColorBrush x:Key="SubtleFillColorTertiaryBrush" Color="#0A170C" />
+                    <SolidColorBrush x:Key="SubtleFillColorDisabledBrush" Color="#00000000" />
+                    <SolidColorBrush x:Key="ControlAltFillColorTransparentBrush" Color="#00000000" />
+                    <SolidColorBrush x:Key="ControlAltFillColorSecondaryBrush" Color="#122A16" />
+                    <SolidColorBrush x:Key="ControlAltFillColorTertiaryBrush" Color="#16331B" />
+                    <SolidColorBrush x:Key="ControlAltFillColorQuarternaryBrush" Color="#1A3D20" />
+                    <SolidColorBrush x:Key="ControlAltFillColorDisabledBrush" Color="#00000000" />
+
+                    <!-- Fluent2 accent surfaces -->
+                    <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#39FF14" />
+                    <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#2BFF88" />
+                    <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#1FCC6A" />
+                    <SolidColorBrush x:Key="AccentFillColorDisabledBrush" Color="#1F5A2A" />
+                    <SolidColorBrush x:Key="AccentFillColorSelectedTextBackgroundBrush" Color="#39FF14" />
+                    <SolidColorBrush x:Key="SystemFillColorAttentionBrush" Color="#39FF14" />
+
+                    <!-- Fluent2 strokes -->
+                    <SolidColorBrush x:Key="ControlStrokeColorDefaultBrush" Color="#1F5A2A" />
+                    <SolidColorBrush x:Key="ControlStrokeColorSecondaryBrush" Color="#2E7D3A" />
+                    <SolidColorBrush x:Key="ControlStrokeColorOnAccentDefaultBrush" Color="#6BFF4D" />
+                    <SolidColorBrush x:Key="ControlStrokeColorOnAccentSecondaryBrush" Color="#2BFF88" />
+                    <SolidColorBrush x:Key="ControlStrokeColorOnAccentTertiaryBrush" Color="#1F5A2A" />
+                    <SolidColorBrush x:Key="ControlStrokeColorOnAccentDisabledBrush" Color="#1F5A2A" />
+                    <SolidColorBrush x:Key="ControlStrokeColorForStrongFillWhenOnImageBrush" Color="#128A45" />
+                    <SolidColorBrush x:Key="ControlStrongStrokeColorDefaultBrush" Color="#39FF14" />
+                    <SolidColorBrush x:Key="ControlStrongStrokeColorDisabledBrush" Color="#1A3D20" />
+                    <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#1F5A2A" />
+                    <SolidColorBrush x:Key="CardStrokeColorDefaultSolidBrush" Color="#1F5A2A" />
+                    <SolidColorBrush x:Key="SurfaceStrokeColorDefaultBrush" Color="#2E7D3A" />
+                    <SolidColorBrush x:Key="SurfaceStrokeColorFlyoutBrush" Color="#2E7D3A" />
+                    <SolidColorBrush x:Key="SurfaceStrokeColorInverseBrush" Color="#122A16" />
+                    <SolidColorBrush x:Key="DividerStrokeColorDefaultBrush" Color="#1F5A2A" />
+                    <SolidColorBrush x:Key="FocusStrokeColorOuterBrush" Color="#39FF14" />
+                    <SolidColorBrush x:Key="FocusStrokeColorInnerBrush" Color="#050A06" />
+
+                    <!-- Fluent2 cards, layers and backgrounds -->
+                    <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#0A170C" />
+                    <SolidColorBrush x:Key="CardBackgroundFillColorSecondaryBrush" Color="#0D1F10" />
+                    <SolidColorBrush x:Key="LayerFillColorDefaultBrush" Color="#0D1F10" />
+                    <SolidColorBrush x:Key="LayerFillColorAltBrush" Color="#122A16" />
+                    <SolidColorBrush x:Key="SolidBackgroundFillColorBaseBrush" Color="#050A06" />
+                    <SolidColorBrush x:Key="SolidBackgroundFillColorSecondaryBrush" Color="#081209" />
+                    <SolidColorBrush x:Key="SolidBackgroundFillColorTertiaryBrush" Color="#0A170C" />
+                    <SolidColorBrush x:Key="SolidBackgroundFillColorQuarternaryBrush" Color="#0D1F10" />
+                    <SolidColorBrush x:Key="SolidBackgroundFillColorTransparentBrush" Color="#00050A06" />
+                    <SolidColorBrush x:Key="SolidBackgroundFillColorBaseAltBrush" Color="#030704" />
+                    <SolidColorBrush x:Key="AcrylicBackgroundFillColorDefaultBrush" Color="#081209" />
+                    <SolidColorBrush x:Key="AcrylicInAppFillColorDefaultBrush" Color="#081209" />
+                    <SolidColorBrush x:Key="AcrylicBackgroundFillColorBaseBrush" Color="#050A06" />
+                    <SolidColorBrush x:Key="AcrylicInAppFillColorBaseBrush" Color="#050A06" />
+                    <SolidColorBrush x:Key="AccentAcrylicBackgroundFillColorDefaultBrush" Color="#0D1F10" />
+                    <SolidColorBrush x:Key="AccentAcrylicInAppFillColorDefaultBrush" Color="#0D1F10" />
+                    <SolidColorBrush x:Key="AccentAcrylicBackgroundFillColorBaseBrush" Color="#0A170C" />
+                    <SolidColorBrush x:Key="AccentAcrylicInAppFillColorBaseBrush" Color="#0A170C" />
+                    <SolidColorBrush x:Key="SmokeFillColorDefaultBrush" Color="#99000000" />
+                    <SolidColorBrush x:Key="LayerOnAcrylicFillColorDefaultBrush" Color="#0D1F10" />
+                    <SolidColorBrush x:Key="LayerOnAccentAcrylicFillColorDefaultBrush" Color="#1A3D20" />
+
+                    <!-- Fluent2 status colors -->
+                    <SolidColorBrush x:Key="SystemFillColorSuccessBrush" Color="#39FF14" />
+                    <SolidColorBrush x:Key="SystemFillColorCautionBrush" Color="#E9FF70" />
+                    <SolidColorBrush x:Key="SystemFillColorCriticalBrush" Color="#FF5C5C" />
+                    <SolidColorBrush x:Key="SystemFillColorNeutralBrush" Color="#78C98A" />
+                    <SolidColorBrush x:Key="SystemFillColorSolidNeutralBrush" Color="#4C7A55" />
+                    <SolidColorBrush x:Key="SystemFillColorAttentionBackgroundBrush" Color="#0D1F10" />
+                    <SolidColorBrush x:Key="SystemFillColorSuccessBackgroundBrush" Color="#0D1F10" />
+                    <SolidColorBrush x:Key="SystemFillColorCautionBackgroundBrush" Color="#122A16" />
+                    <SolidColorBrush x:Key="SystemFillColorCriticalBackgroundBrush" Color="#2A1010" />
+                    <SolidColorBrush x:Key="SystemFillColorNeutralBackgroundBrush" Color="#0A170C" />
+                    <SolidColorBrush x:Key="SystemFillColorSolidAttentionBackgroundBrush" Color="#0A170C" />
+                    <SolidColorBrush x:Key="SystemFillColorSolidNeutralBackgroundBrush" Color="#0A170C" />
+
+                    <!-- Fluent2 elevation borders (solid neon lines) -->
+                    <SolidColorBrush x:Key="ControlElevationBorderBrush" Color="#1F5A2A" />
+                    <SolidColorBrush x:Key="AccentControlElevationBorderBrush" Color="#39FF14" />
+                    <SolidColorBrush x:Key="TextControlElevationBorderBrush" Color="#1F5A2A" />
+                    <SolidColorBrush x:Key="TextControlElevationBorderBrushFocused" Color="#39FF14" />
+                    <SolidColorBrush x:Key="CircleElevationBorderBrush" Color="#1F5A2A" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
@@ -20,6 +248,10 @@
     <Application.Styles>
         <Fluent2Theme />
 
+        <Style Selector="Window">
+            <Setter Property="Background" Value="{DynamicResource AppWindowBackground}" />
+            <Setter Property="FontFamily" Value="{DynamicResource AppFontFamily}" />
+        </Style>
         <Style Selector="TextBlock.h1">
             <Setter Property="FontSize" Value="22" />
             <Setter Property="FontWeight" Value="SemiBold" />
@@ -41,25 +273,25 @@
             <Setter Property="Margin" Value="0,10,0,4" />
         </Style>
         <Style Selector="TextBlock.error">
-            <Setter Property="Foreground" Value="#D13438" />
+            <Setter Property="Foreground" Value="{DynamicResource AppError}" />
             <Setter Property="FontSize" Value="12" />
         </Style>
 
         <Style Selector="Border.card">
-            <Setter Property="Background" Value="#12808080" />
-            <Setter Property="BorderBrush" Value="#24808080" />
+            <Setter Property="Background" Value="{DynamicResource AppCardBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppCardBorder}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="10" />
         </Style>
         <Style Selector="Border.panel">
-            <Setter Property="Background" Value="#0A808080" />
-            <Setter Property="BorderBrush" Value="#22808080" />
+            <Setter Property="Background" Value="{DynamicResource AppPanelBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppPanelBorder}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="10" />
         </Style>
         <Style Selector="Border.bottom-panel">
-            <Setter Property="Background" Value="{DynamicResource BottomPanelBackground}" />
-            <Setter Property="BorderBrush" Value="#33808080" />
+            <Setter Property="Background" Value="{DynamicResource AppBottomPanelBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBottomPanelBorder}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="10" />
         </Style>
@@ -82,7 +314,7 @@
             <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
         <Style Selector="Button.icon:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#26808080" />
+            <Setter Property="Background" Value="{DynamicResource AppIconHoverBackground}" />
         </Style>
         <Style Selector="RadioButton.language">
             <Setter Property="Padding" Value="8,4" />
@@ -90,13 +322,13 @@
             <Setter Property="HorizontalAlignment" Value="Stretch" />
         </Style>
         <Style Selector="Button.primary">
-            <Setter Property="Background" Value="#2F6FED" />
-            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Background" Value="{DynamicResource AppAccent}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppOnAccent}" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <Style Selector="Button.danger">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="#D13438" />
+            <Setter Property="Foreground" Value="{DynamicResource AppError}" />
         </Style>
 
         <Style Selector="TextBlock.status">
@@ -105,27 +337,27 @@
             <Setter Property="Opacity" Value="0.82" />
         </Style>
         <Style Selector="TextBlock.status.success">
-            <Setter Property="Foreground" Value="#1E8E3E" />
+            <Setter Property="Foreground" Value="{DynamicResource AppStatusSuccess}" />
             <Setter Property="Opacity" Value="1" />
         </Style>
         <Style Selector="TextBlock.status.failed">
-            <Setter Property="Foreground" Value="#D13438" />
+            <Setter Property="Foreground" Value="{DynamicResource AppStatusFailed}" />
             <Setter Property="Opacity" Value="1" />
         </Style>
         <Style Selector="TextBlock.status.skipped">
-            <Setter Property="Foreground" Value="#B26A00" />
+            <Setter Property="Foreground" Value="{DynamicResource AppStatusSkipped}" />
             <Setter Property="Opacity" Value="1" />
         </Style>
         <Style Selector="TextBlock.status.running">
-            <Setter Property="Foreground" Value="#2F6FED" />
+            <Setter Property="Foreground" Value="{DynamicResource AppStatusRunning}" />
             <Setter Property="Opacity" Value="1" />
         </Style>
         <Style Selector="TextBlock.status.cancelled">
-            <Setter Property="Foreground" Value="#808080" />
+            <Setter Property="Foreground" Value="{DynamicResource AppStatusIdle}" />
             <Setter Property="Opacity" Value="1" />
         </Style>
         <Style Selector="TextBlock.status.queued">
-            <Setter Property="Foreground" Value="#808080" />
+            <Setter Property="Foreground" Value="{DynamicResource AppStatusIdle}" />
             <Setter Property="Opacity" Value="1" />
         </Style>
 
@@ -133,22 +365,22 @@
             <Setter Property="Height" Value="6" />
             <Setter Property="MinHeight" Value="6" />
             <Setter Property="CornerRadius" Value="3" />
-            <Setter Property="Foreground" Value="#2F6FED" />
+            <Setter Property="Foreground" Value="{DynamicResource AppStatusRunning}" />
         </Style>
         <Style Selector="ProgressBar.transfer.success">
-            <Setter Property="Foreground" Value="#1E8E3E" />
+            <Setter Property="Foreground" Value="{DynamicResource AppStatusSuccess}" />
         </Style>
         <Style Selector="ProgressBar.transfer.failed">
-            <Setter Property="Foreground" Value="#D13438" />
+            <Setter Property="Foreground" Value="{DynamicResource AppStatusFailed}" />
         </Style>
         <Style Selector="ProgressBar.transfer.skipped">
-            <Setter Property="Foreground" Value="#B26A00" />
+            <Setter Property="Foreground" Value="{DynamicResource AppStatusSkipped}" />
         </Style>
         <Style Selector="ProgressBar.transfer.cancelled">
-            <Setter Property="Foreground" Value="#808080" />
+            <Setter Property="Foreground" Value="{DynamicResource AppStatusIdle}" />
         </Style>
         <Style Selector="ProgressBar.transfer.queued">
-            <Setter Property="Foreground" Value="#9E9E9E" />
+            <Setter Property="Foreground" Value="{DynamicResource AppStatusQueued}" />
         </Style>
 
         <Style Selector="Ellipse.status-dot">
@@ -156,10 +388,10 @@
             <Setter Property="Height" Value="9" />
         </Style>
         <Style Selector="Ellipse.status-dot.enabled">
-            <Setter Property="Fill" Value="#1E8E3E" />
+            <Setter Property="Fill" Value="{DynamicResource AppStatusSuccess}" />
         </Style>
         <Style Selector="Ellipse.status-dot.disabled">
-            <Setter Property="Fill" Value="#9E9E9E" />
+            <Setter Property="Fill" Value="{DynamicResource AppStatusQueued}" />
         </Style>
     </Application.Styles>
 </Application>

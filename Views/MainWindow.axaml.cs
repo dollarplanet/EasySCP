@@ -12,6 +12,7 @@ public partial class MainWindow : Window
 {
     private readonly MainWindowViewModel _viewModel;
     private readonly List<RadioButton> _languageButtons = new();
+    private readonly RadioButton[] _themeButtons;
     private bool _closeRequested;
     private bool _shutdownComplete;
 
@@ -32,6 +33,8 @@ public partial class MainWindow : Window
         DataContext = _viewModel;
 
         BuildLanguageMenu();
+        _themeButtons = [ThemeSystemOption, ThemeLightOption, ThemeDarkOption, ThemeHackerOption];
+        UpdateThemeSelection();
         LocalizationService.Instance.LanguageChanged += OnLanguageChanged;
         Opened += OnOpened;
     }
@@ -82,6 +85,28 @@ public partial class MainWindow : Window
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
         UpdateLanguageSelection();
+    }
+
+    private void ThemeOption_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not RadioButton { Tag: string code })
+        {
+            return;
+        }
+
+        ThemeService.Apply(code);
+        _viewModel.SetTheme(code);
+        UpdateThemeSelection();
+        ThemeButton.Flyout?.Hide();
+    }
+
+    private void UpdateThemeSelection()
+    {
+        var currentTheme = _viewModel.CurrentTheme;
+        foreach (var option in _themeButtons)
+        {
+            option.IsChecked = string.Equals(option.Tag as string, currentTheme, StringComparison.Ordinal);
+        }
     }
 
     private void UpdateLanguageSelection()

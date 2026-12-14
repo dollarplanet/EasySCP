@@ -146,6 +146,7 @@ public sealed class JsonConfigStore : IConfigStore, IDisposable
             SchedulerTickSeconds = dto.SchedulerTickSeconds > 0 ? dto.SchedulerTickSeconds : 30,
             MaxLogEntries = dto.MaxLogEntries > 0 ? dto.MaxLogEntries : 1000,
             Language = string.IsNullOrWhiteSpace(dto.Language) ? "en" : dto.Language,
+            Theme = ThemeService.Normalize(dto.Theme),
             DownloadRules = dto.DownloadRules ?? new List<DownloadRuleConfig>()
         };
 
@@ -199,6 +200,7 @@ public sealed class JsonConfigStore : IConfigStore, IDisposable
             SchedulerTickSeconds = settings.SchedulerTickSeconds,
             MaxLogEntries = settings.MaxLogEntries,
             Language = settings.Language,
+            Theme = ThemeService.Normalize(settings.Theme),
             DownloadRules = settings.DownloadRules
         };
 
@@ -305,6 +307,8 @@ public sealed class JsonConfigStore : IConfigStore, IDisposable
         public int MaxLogEntries { get; set; } = 1000;
 
         public string? Language { get; set; }
+
+        public string? Theme { get; set; }
 
         public List<VpsFileDto> VpsProfiles { get; set; } = new();
 

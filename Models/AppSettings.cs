@@ -10,6 +10,8 @@ public sealed class AppSettings
 
     public string Language { get; set; } = "en";
 
+    public string Theme { get; set; } = "system";
+
     public List<VpsProfile> VpsProfiles { get; set; } = new();
 
     public List<DownloadRuleConfig> DownloadRules { get; set; } = new();

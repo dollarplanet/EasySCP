@@ -37,6 +37,7 @@ public partial class App : Application
             }
 
             LocalizationService.Instance.SetLanguage(settings.Language);
+            ThemeService.Apply(settings.Theme);
             desktop.MainWindow = new MainWindow(configStore, transferService, settings);
         }
 
