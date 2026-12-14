@@ -393,5 +393,27 @@
         <Style Selector="Ellipse.status-dot.disabled">
             <Setter Property="Fill" Value="{DynamicResource AppStatusQueued}" />
         </Style>
+        <Style Selector="Ellipse.status-dot.running">
+            <Setter Property="Fill" Value="{DynamicResource AppStatusRunning}" />
+        </Style>
+        <Style Selector="Ellipse.status-dot.success">
+            <Setter Property="Fill" Value="{DynamicResource AppStatusSuccess}" />
+        </Style>
+        <Style Selector="Ellipse.status-dot.failed">
+            <Setter Property="Fill" Value="{DynamicResource AppStatusFailed}" />
+        </Style>
+        <Style Selector="Ellipse.status-dot.skipped">
+            <Setter Property="Fill" Value="{DynamicResource AppStatusSkipped}" />
+        </Style>
+
+        <Style Selector="Border.rule-row">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="Margin" Value="0,2" />
+        </Style>
+        <Style Selector="Border.rule-row:pointerover">
+            <Setter Property="Background" Value="{DynamicResource ListBoxItemBackgroundPointerOver}" />
+        </Style>
     </Application.Styles>
 </Application>

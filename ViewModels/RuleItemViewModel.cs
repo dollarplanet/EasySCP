@@ -75,6 +75,17 @@ public sealed class RuleItemViewModel : ObservableObject
 
     public bool IsNeutral => !IsRunning && !IsSuccess && !IsFailed && !IsSkipped;
 
+    // Status dot state classes. Mutually exclusive so the XAML can apply exactly one.
+    public bool DotRunning => IsEnabled && IsRunning;
+
+    public bool DotFailed => IsEnabled && !IsRunning && IsFailed;
+
+    public bool DotSuccess => IsEnabled && !IsRunning && !IsFailed && IsSuccess;
+
+    public bool DotSkipped => IsEnabled && !IsRunning && !IsFailed && !IsSuccess && IsSkipped;
+
+    public bool DotIdle => !DotRunning && !DotFailed && !DotSuccess && !DotSkipped;
+
     public bool IsEnabled
     {
         get => Rule.IsEnabled;
@@ -88,6 +99,7 @@ public sealed class RuleItemViewModel : ObservableObject
             Rule.IsEnabled = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(EnabledLabel));
+            RaiseDotStateChanged();
             _enabledChanged(this, value);
         }
     }
@@ -115,6 +127,16 @@ public sealed class RuleItemViewModel : ObservableObject
         OnPropertyChanged(nameof(IsNeutral));
         OnPropertyChanged(nameof(IsEnabled));
         OnPropertyChanged(nameof(EnabledLabel));
+        RaiseDotStateChanged();
         DownloadCommand.NotifyCanExecuteChanged();
+    }
+
+    private void RaiseDotStateChanged()
+    {
+        OnPropertyChanged(nameof(DotRunning));
+        OnPropertyChanged(nameof(DotFailed));
+        OnPropertyChanged(nameof(DotSuccess));
+        OnPropertyChanged(nameof(DotSkipped));
+        OnPropertyChanged(nameof(DotIdle));
     }
 }
