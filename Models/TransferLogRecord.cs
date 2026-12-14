@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using EasySCP.Localization;
 
 namespace EasySCP.Models;
 
@@ -51,15 +52,7 @@ public sealed class TransferLogRecord
     }
 
     [JsonIgnore]
-    public string StatusLabel => Status switch
-    {
-        TransferStatus.Success => "Sukses",
-        TransferStatus.Skipped => "Dilewati",
-        TransferStatus.Running => "Berjalan",
-        TransferStatus.Queued => "Menunggu",
-        TransferStatus.Cancelled => "Dibatalkan",
-        _ => "Gagal"
-    };
+    public string StatusLabel => StatusText.Label(Status);
 
     [JsonIgnore]
     public bool IsSuccess => Status == TransferStatus.Success;

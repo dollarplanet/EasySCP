@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using EasySCP.Localization;
 using EasySCP.Models;
 using EasySCP.Services;
 
@@ -116,9 +117,9 @@ public partial class DownloadRuleEditorViewModel : ObservableObject
 
     public IReadOnlyList<ScheduleTypeOption> ScheduleTypes { get; } =
     [
-        new(ScheduleConfig.TypeIntervalMinutes, "Setiap interval menit"),
-        new(ScheduleConfig.TypeDailyAtTime, "Harian pada jam tertentu"),
-        new(ScheduleConfig.TypeWeeklyAtTime, "Mingguan pada hari & jam tertentu")
+        new(ScheduleConfig.TypeIntervalMinutes, LocalizationService.Instance["Schedule_TypeInterval"]),
+        new(ScheduleConfig.TypeDailyAtTime, LocalizationService.Instance["Schedule_TypeDaily"]),
+        new(ScheduleConfig.TypeWeeklyAtTime, LocalizationService.Instance["Schedule_TypeWeekly"])
     ];
 
     public bool IsIntervalSchedule => SelectedScheduleType.Value == ScheduleConfig.TypeIntervalMinutes;
@@ -191,22 +192,22 @@ public partial class DownloadRuleEditorViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(RuleName))
         {
-            return "Nama rule wajib diisi.";
+            return LocalizationService.Instance["RuleEditor_ErrorNameRequired"];
         }
 
         if (string.IsNullOrWhiteSpace(RemoteDirectory))
         {
-            return "Direktori remote wajib diisi.";
+            return LocalizationService.Instance["RuleEditor_ErrorRemoteRequired"];
         }
 
         if (string.IsNullOrWhiteSpace(FileNamePattern))
         {
-            return "Nama/pola file wajib diisi.";
+            return LocalizationService.Instance["RuleEditor_ErrorPatternRequired"];
         }
 
         if (string.IsNullOrWhiteSpace(LocalDownloadDirectory))
         {
-            return "Folder download lokal wajib diisi.";
+            return LocalizationService.Instance["RuleEditor_ErrorLocalFolderRequired"];
         }
 
         if (!IsAutoScheduleEnabled)
@@ -217,18 +218,18 @@ public partial class DownloadRuleEditorViewModel : ObservableObject
         if (IsIntervalSchedule &&
             (!int.TryParse(IntervalMinutesText.Trim(), out var minutes) || minutes < 1))
         {
-            return "Interval minimal 1 menit.";
+            return LocalizationService.Instance["RuleEditor_ErrorIntervalMin"];
         }
 
         if ((IsDailySchedule || IsWeeklySchedule) &&
             ScheduleCalculator.ParseTimeOfDay(DailyTimeOfDay) is null)
         {
-            return "Format jam harus HH:mm, contoh 01:15.";
+            return LocalizationService.Instance["RuleEditor_ErrorTimeFormat"];
         }
 
         if (IsWeeklySchedule && BuildSelectedDays().Count == 0)
         {
-            return "Pilih minimal satu hari untuk jadwal mingguan.";
+            return LocalizationService.Instance["RuleEditor_ErrorSelectDay"];
         }
 
         return null;

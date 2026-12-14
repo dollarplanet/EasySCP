@@ -7,7 +7,7 @@
         x:Class="EasySCP.Views.VpsEditorWindow"
         x:DataType="vm:VpsEditorViewModel"
         x:CompileBindings="True"
-        Title="Profil VPS"
+        Title="{DynamicResource VpsEditor_WindowTitle}"
         Width="640" Height="700"
         MinWidth="560" MinHeight="520"
         WindowStartupLocation="CenterOwner">
@@ -15,50 +15,50 @@
     <Grid RowDefinitions="*,Auto">
         <ScrollViewer Grid.Row="0" Padding="20">
             <StackPanel Spacing="2">
-                <TextBlock Text="Profil VPS" Classes="h1" />
-                <TextBlock Text="Setiap VPS dapat memakai metode autentikasi dan kredensialnya sendiri."
+                <TextBlock Text="{DynamicResource VpsEditor_Heading}" Classes="h1" />
+                <TextBlock Text="{DynamicResource VpsEditor_Description}"
                            Classes="muted" TextWrapping="Wrap" Margin="0,0,0,10" />
 
-                <TextBlock Text="Nama VPS" Classes="label" />
+                <TextBlock Text="{DynamicResource VpsEditor_Name}" Classes="label" />
                 <TextBox Text="{Binding Name}" PlaceholderText="VPS-Jakarta-01" />
 
                 <Grid ColumnDefinitions="*,140" Margin="0,0,0,0">
                     <StackPanel>
-                        <TextBlock Text="Host / IP" Classes="label" />
+                        <TextBlock Text="{DynamicResource VpsEditor_Host}" Classes="label" />
                         <TextBox Text="{Binding Host}" PlaceholderText="203.0.113.10" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Margin="10,0,0,0">
-                        <TextBlock Text="Port SSH" Classes="label" />
+                        <TextBlock Text="{DynamicResource VpsEditor_Port}" Classes="label" />
                         <TextBox Text="{Binding PortText}" PlaceholderText="22" />
                     </StackPanel>
                 </Grid>
 
-                <TextBlock Text="Username SSH" Classes="label" />
+                <TextBlock Text="{DynamicResource VpsEditor_Username}" Classes="label" />
                 <TextBox Text="{Binding Username}" PlaceholderText="deploy" />
 
-                <TextBlock Text="Metode Autentikasi" Classes="label" />
+                <TextBlock Text="{DynamicResource VpsEditor_AuthMethod}" Classes="label" />
                 <ComboBox ItemsSource="{Binding AuthOptions}"
                           SelectedItem="{Binding SelectedAuth, Mode=TwoWay}"
                           HorizontalAlignment="Stretch" />
 
                 <StackPanel IsVisible="{Binding IsSshKeyAuth}" Margin="0,4,0,0">
-                    <TextBlock Text="Private Key Path" Classes="label" />
+                    <TextBlock Text="{DynamicResource VpsEditor_PrivateKeyPath}" Classes="label" />
                     <Grid ColumnDefinitions="*,Auto">
                         <TextBox Text="{Binding PrivateKeyPath}" PlaceholderText="~/.ssh/id_ed25519" />
-                        <Button Grid.Column="1" Content="Browse..." Click="BrowseKey_Click" Margin="8,0,0,0" />
+                        <Button Grid.Column="1" Content="{DynamicResource Common_Browse}" Click="BrowseKey_Click" Margin="8,0,0,0" />
                     </Grid>
 
-                    <TextBlock Text="Passphrase Key (opsional)" Classes="label" />
-                    <TextBox Text="{Binding KeyPassphrase}" PasswordChar="*" PlaceholderText="Kosongkan jika key tidak memakai passphrase" />
+                    <TextBlock Text="{DynamicResource VpsEditor_KeyPassphrase}" Classes="label" />
+                    <TextBox Text="{Binding KeyPassphrase}" PasswordChar="*" PlaceholderText="{DynamicResource VpsEditor_KeyPassphrasePlaceholder}" />
                 </StackPanel>
 
                 <StackPanel IsVisible="{Binding IsPasswordAuth}" Margin="0,4,0,0">
-                    <TextBlock Text="Password SSH" Classes="label" />
-                    <TextBox Text="{Binding Password}" PasswordChar="*" PlaceholderText="Password user SSH" />
+                    <TextBlock Text="{DynamicResource VpsEditor_Password}" Classes="label" />
+                    <TextBox Text="{Binding Password}" PasswordChar="*" PlaceholderText="{DynamicResource VpsEditor_PasswordPlaceholder}" />
                 </StackPanel>
 
-                <CheckBox Content="VPS aktif" IsChecked="{Binding IsEnabled}" Margin="0,14,0,0" />
-                <TextBlock Text="Kredensial disimpan dalam bentuk terenkripsi (AES-GCM) dan tidak dicetak ke log."
+                <CheckBox Content="{DynamicResource VpsEditor_Enabled}" IsChecked="{Binding IsEnabled}" Margin="0,14,0,0" />
+                <TextBlock Text="{DynamicResource VpsEditor_EncryptionNote}"
                            Classes="small muted" TextWrapping="Wrap" Margin="0,6,0,0" />
 
                 <Border Classes="panel" Padding="10" Margin="0,14,0,0" IsVisible="{Binding HasError}">
@@ -69,8 +69,8 @@
 
         <Border Grid.Row="1" Padding="16,12" BorderBrush="#22808080" BorderThickness="0,1,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                <Button Content="Batal" Click="Cancel_Click" />
-                <Button Content="Simpan VPS" Command="{Binding SaveCommand}" Classes="primary" />
+                <Button Content="{DynamicResource Common_Cancel}" Click="Cancel_Click" />
+                <Button Content="{DynamicResource VpsEditor_Save}" Command="{Binding SaveCommand}" Classes="primary" />
             </StackPanel>
         </Border>
     </Grid>

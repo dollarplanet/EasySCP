@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using EasySCP.Localization;
 using EasySCP.Models;
 using EasySCP.Services;
 
@@ -66,8 +67,8 @@ public partial class VpsEditorViewModel : ObservableObject
 
     public IReadOnlyList<VpsAuthOption> AuthOptions { get; } =
     [
-        new(AuthMethodType.SshKey, "SSH Key"),
-        new(AuthMethodType.Password, "Password")
+        new(AuthMethodType.SshKey, LocalizationService.Instance["VpsEditor_AuthSshKey"]),
+        new(AuthMethodType.Password, LocalizationService.Instance["VpsEditor_AuthPassword"])
     ];
 
     public bool IsSshKeyAuth => SelectedAuth.Value == AuthMethodType.SshKey;
@@ -115,40 +116,42 @@ public partial class VpsEditorViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(Name))
         {
-            return "Nama VPS wajib diisi.";
+            return LocalizationService.Instance["VpsEditor_ErrorNameRequired"];
         }
 
         if (string.IsNullOrWhiteSpace(Host))
         {
-            return "Host/IP VPS wajib diisi.";
+            return LocalizationService.Instance["VpsEditor_ErrorHostRequired"];
         }
 
         if (!int.TryParse(PortText.Trim(), out var port) || port is < 1 or > 65535)
         {
-            return "Port harus berupa angka 1-65535.";
+            return LocalizationService.Instance["VpsEditor_ErrorPortInvalid"];
         }
 
         if (string.IsNullOrWhiteSpace(Username))
         {
-            return "Username SSH wajib diisi.";
+            return LocalizationService.Instance["VpsEditor_ErrorUsernameRequired"];
         }
 
         if (SelectedAuth.Value == AuthMethodType.SshKey)
         {
             if (string.IsNullOrWhiteSpace(PrivateKeyPath))
             {
-                return "Path SSH private key wajib diisi untuk autentikasi SSH Key.";
+                return LocalizationService.Instance["VpsEditor_ErrorKeyPathRequired"];
             }
 
             var expanded = PathHelper.ExpandUserHome(PrivateKeyPath);
             if (!File.Exists(expanded))
             {
-                return $"File SSH private key tidak ditemukan: {expanded}";
+                return LocalizationService.Instance.Format(
+                    "VpsEditor_ErrorKeyFileNotFound",
+                    expanded);
             }
         }
         else if (string.IsNullOrEmpty(Password))
         {
-            return "Password wajib diisi untuk autentikasi Password.";
+            return LocalizationService.Instance["VpsEditor_ErrorPasswordRequired"];
         }
 
         return null;

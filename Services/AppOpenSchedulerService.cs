@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using EasySCP.Localization;
 using EasySCP.Models;
 
 namespace EasySCP.Services;
@@ -129,7 +130,7 @@ public sealed class AppOpenSchedulerService : ISchedulerService, IAsyncDisposabl
         }
         catch (Exception ex)
         {
-            Error?.Invoke(this, $"Scheduler error: {ex.Message}");
+            Error?.Invoke(this, LocalizationService.Instance.Format("Status_SchedulerError", ex.Message));
         }
     }
 
@@ -145,7 +146,10 @@ public sealed class AppOpenSchedulerService : ISchedulerService, IAsyncDisposabl
         }
         catch (Exception ex)
         {
-            Error?.Invoke(this, $"Gagal menjalankan rule '{entry.Rule.RuleName}': {ex.Message}");
+            Error?.Invoke(this, LocalizationService.Instance.Format(
+                "Status_SchedulerRunFailed",
+                entry.Rule.RuleName,
+                ex.Message));
         }
     }
 }

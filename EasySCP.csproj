@@ -26,6 +26,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Localization/*.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- The xUnit project lives inside this repository; keep its sources out of the app build. -->
     <Compile Remove="tests/**/*.cs" />
     <AvaloniaResource Remove="tests/**" />

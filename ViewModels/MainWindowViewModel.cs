@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using EasySCP.Localization;
 using EasySCP.Models;
 using EasySCP.Services;
 
@@ -18,6 +19,9 @@ public partial class MainWindowViewModel : ObservableObject
     private CancellationTokenSource? _lifetimeCancellation;
     private bool _initialized;
     private bool _shutdownComplete;
+    private bool _schedulerActive;
+    private string? _statusKey;
+    private object?[] _statusArgs = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelectedVps))]
@@ -29,10 +33,10 @@ public partial class MainWindowViewModel : ObservableObject
     private bool _isBusy;
 
     [ObservableProperty]
-    private string _statusMessage = "Memuat konfigurasi...";
+    private string _statusMessage;
 
     [ObservableProperty]
-    private string _schedulerStatus = "Scheduler belum aktif";
+    private LanguageOption _selectedLanguage;
 
     [ObservableProperty]
     private int _selectedPanelTabIndex;
@@ -40,11 +44,17 @@ public partial class MainWindowViewModel : ObservableObject
     public MainWindowViewModel(
         IConfigStore configStore,
         IScpTransferService transferService,
-        IDialogService dialogService)
+        IDialogService dialogService,
+        AppSettings? initialSettings = null)
     {
         _configStore = configStore;
         _transferService = transferService;
         _dialogService = dialogService;
+        _settings = initialSettings;
+        _selectedLanguage = LocalizationService.Instance.CurrentLanguage;
+        _statusKey = "Status_LoadingConfig";
+        _statusMessage = LocalizationService.Instance["Status_LoadingConfig"];
+        LocalizationService.Instance.LanguageChanged += OnLanguageChanged;
     }
 
     public ObservableCollection<VpsProfile> VpsProfiles { get; } = new();
@@ -81,13 +91,22 @@ public partial class MainWindowViewModel : ObservableObject
 
     public int RunningTransferCount => Transfers.Count(item => item.IsRunning);
 
-    public string VpsCountText => $"{VpsProfiles.Count} VPS terdaftar";
+    public IReadOnlyList<LanguageOption> Languages => LocalizationService.Instance.Languages;
 
-    public string RuleCountText => $"{Rules.Count(r => r.IsEnabled)} rule aktif";
+    public string SchedulerStatus => LocalizationService.Instance[
+        _schedulerActive ? "Main_SchedulerActive" : "Main_SchedulerInactive"];
 
-    public string LogCountText => $"{Logs.Count} log";
+    public string VpsCountText => LocalizationService.Instance.Format("Main_CountVps", VpsProfiles.Count);
 
-    public string TransferCountText => $"{RunningTransferCount} berjalan";
+    public string RuleCountText => LocalizationService.Instance.Format(
+        "Main_CountRules",
+        Rules.Count(rule => rule.IsEnabled));
+
+    public string LogCountText => LocalizationService.Instance.Format("Main_CountLogs", Logs.Count);
+
+    public string TransferCountText => LocalizationService.Instance.Format(
+        "Main_CountRunning",
+        RunningTransferCount);
 
     public async Task InitializeAsync()
     {
@@ -99,23 +118,45 @@ public partial class MainWindowViewModel : ObservableObject
         _initialized = true;
         _lifetimeCancellation = new CancellationTokenSource();
 
-        try
+        if (_settings is null)
         {
-            _settings = await _configStore.LoadAsync(_lifetimeCancellation.Token);
-        }
-        catch (OperationCanceledException)
-        {
-            return;
-        }
-        catch (Exception ex)
-        {
-            _settings = new AppSettings();
-            StatusMessage = $"Konfigurasi gagal dimuat, memakai konfigurasi kosong: {ex.Message}";
+            try
+            {
+                _settings = await _configStore.LoadAsync(_lifetimeCancellation.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+            catch (Exception ex)
+            {
+                _settings = new AppSettings();
+                SetStatus("Status_ConfigLoadFailed", ex.Message);
+            }
         }
 
-        if (_lifetimeCancellation.IsCancellationRequested)
+        if (_lifetimeCancellation.IsCancellationRequested || _settings is null)
         {
             return;
+        }
+
+        LocalizationService.Instance.SetLanguage(_settings.Language);
+        if (!string.Equals(
+                _settings.Language,
+                LocalizationService.Instance.CurrentLanguage.Code,
+                StringComparison.OrdinalIgnoreCase))
+        {
+            // The saved language no longer exists (for example "ar"); fall back
+            // to English and normalize the persisted value on the next save.
+            _settings.Language = LocalizationService.Instance.CurrentLanguage.Code;
+        }
+
+        if (!string.Equals(
+                SelectedLanguage.Code,
+                LocalizationService.Instance.CurrentLanguage.Code,
+                StringComparison.Ordinal))
+        {
+            SelectedLanguage = LocalizationService.Instance.CurrentLanguage;
         }
 
         _coordinator = new DownloadCoordinator(_configStore, _transferService, _settings);
@@ -139,16 +180,22 @@ public partial class MainWindowViewModel : ObservableObject
         _scheduler = new AppOpenSchedulerService(_coordinator, _settings.SchedulerTickSeconds);
         _scheduler.Error += OnSchedulerError;
         _scheduler.Start();
-        SchedulerStatus = "Scheduler aktif - hanya berjalan selama aplikasi terbuka";
+        _schedulerActive = true;
+        OnPropertyChanged(nameof(SchedulerStatus));
 
         NotifyVpsStateChanged();
         NotifyRuleStateChanged();
         NotifyLogStateChanged();
 
         var warning = _configStore.LastLoadWarning;
-        StatusMessage = string.IsNullOrWhiteSpace(warning)
-            ? "Siap. Pilih VPS untuk melihat dan menjalankan download rule."
-            : warning;
+        if (string.IsNullOrWhiteSpace(warning))
+        {
+            SetStatus("Status_Ready");
+        }
+        else
+        {
+            SetStatusText(warning);
+        }
     }
 
     public async Task ShutdownAsync()
@@ -202,12 +249,12 @@ public partial class MainWindowViewModel : ObservableObject
             VpsProfiles.Add(profile);
             SelectedVps = profile;
             NotifyVpsStateChanged();
-            StatusMessage = $"VPS '{profile.Name}' ditambahkan.";
+            SetStatus("Status_VpsAdded", profile.Name);
             await SaveAsync();
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Gagal menambah VPS: {ex.Message}";
+            SetStatus("Status_VpsAddFailed", ex.Message);
         }
     }
 
@@ -236,12 +283,12 @@ public partial class MainWindowViewModel : ObservableObject
 
             SelectedVps = edited;
             NotifyVpsStateChanged();
-            StatusMessage = $"VPS '{edited.Name}' diperbarui.";
+            SetStatus("Status_VpsUpdated", edited.Name);
             await SaveAsync();
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Gagal mengubah VPS: {ex.Message}";
+            SetStatus("Status_VpsUpdateFailed", ex.Message);
         }
     }
 
@@ -255,8 +302,8 @@ public partial class MainWindowViewModel : ObservableObject
 
         var target = SelectedVps;
         var confirmed = await _dialogService.ConfirmAsync(
-            "Hapus VPS",
-            $"Hapus VPS '{target.Name}' beserta seluruh download rule miliknya?");
+            LocalizationService.Instance["Dialog_DeleteVpsTitle"],
+            LocalizationService.Instance.Format("Dialog_DeleteVpsMessage", target.Name));
         if (!confirmed)
         {
             return;
@@ -269,12 +316,12 @@ public partial class MainWindowViewModel : ObservableObject
             SelectedVps = VpsProfiles.FirstOrDefault();
             NotifyVpsStateChanged();
             NotifyRuleStateChanged();
-            StatusMessage = $"VPS '{target.Name}' dihapus.";
+            SetStatus("Status_VpsDeleted", target.Name);
             await SaveAsync();
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Gagal menghapus VPS: {ex.Message}";
+            SetStatus("Status_VpsDeleteFailed", ex.Message);
         }
     }
 
@@ -287,22 +334,24 @@ public partial class MainWindowViewModel : ObservableObject
         }
 
         IsBusy = true;
-        StatusMessage = $"Menguji koneksi ke {SelectedVps.Host}...";
+        SetStatus("Status_TestingConnection", SelectedVps.Host);
         try
         {
             var result = await _coordinator.TestConnectionAsync(SelectedVps, LifetimeToken);
-            StatusMessage = result.Message;
+            SetStatusText(result.Message);
             await _dialogService.ShowMessageAsync(
-                result.Success ? "Koneksi Berhasil" : "Koneksi Gagal",
+                LocalizationService.Instance[result.Success
+                    ? "Dialog_ConnectionSuccessTitle"
+                    : "Dialog_ConnectionFailedTitle"],
                 result.Message);
         }
         catch (OperationCanceledException)
         {
-            StatusMessage = "Pengujian koneksi dibatalkan.";
+            SetStatus("Status_ConnectionCancelled");
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Pengujian koneksi gagal: {ex.Message}";
+            SetStatus("Status_ConnectionTestFailed", ex.Message);
         }
         finally
         {
@@ -325,27 +374,30 @@ public partial class MainWindowViewModel : ObservableObject
 
         if (rules.Count == 0)
         {
-            StatusMessage = "Tidak ada rule aktif pada VPS ini.";
+            SetStatus("Status_NoActiveRules");
             return;
         }
 
         IsBusy = true;
-        StatusMessage = $"Mengunduh {rules.Count} rule dari {vps.Name}...";
+        SetStatus("Status_DownloadingRules", rules.Count, vps.Name);
         try
         {
             var logs = await _coordinator.RunManyAsync(vps, rules, LifetimeToken);
             var success = logs.Count(log => log.Success);
             var skipped = logs.Count(log => log.Status == TransferStatus.Skipped);
-            StatusMessage =
-                $"Download semua rule selesai: {success} sukses, {skipped} dilewati, {logs.Count - success - skipped} gagal.";
+            SetStatus(
+                "Status_DownloadAllDone",
+                success,
+                skipped,
+                logs.Count - success - skipped);
         }
         catch (OperationCanceledException)
         {
-            StatusMessage = "Download dibatalkan.";
+            SetStatus("Status_DownloadCancelled");
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Download semua rule gagal: {ex.Message}";
+            SetStatus("Status_DownloadAllFailed", ex.Message);
         }
         finally
         {
@@ -371,12 +423,12 @@ public partial class MainWindowViewModel : ObservableObject
 
             _coordinator.AddOrUpdateRule(rule);
             RefreshRules();
-            StatusMessage = $"Rule '{rule.RuleName}' ditambahkan.";
+            SetStatus("Status_RuleAdded", rule.RuleName);
             await SaveAsync();
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Gagal menambah rule: {ex.Message}";
+            SetStatus("Status_RuleAddFailed", ex.Message);
         }
     }
 
@@ -390,7 +442,7 @@ public partial class MainWindowViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Gagal membuka log: {ex.Message}";
+            SetStatus("Status_OpenLogsFailed", ex.Message);
         }
     }
 
@@ -404,29 +456,29 @@ public partial class MainWindowViewModel : ObservableObject
         var vps = _settings.VpsProfiles.FirstOrDefault(profile => profile.Id == item.Rule.VpsId);
         if (vps is null)
         {
-            StatusMessage = "VPS untuk rule ini tidak ditemukan.";
+            SetStatus("Status_VpsForRuleNotFound");
             return;
         }
 
-        StatusMessage = $"Menjalankan rule '{item.RuleName}'...";
+        SetStatus("Status_RunningRule", item.RuleName);
         try
         {
             var log = await _coordinator.RunRuleAsync(vps, item.Rule, LifetimeToken);
             if (log is null)
             {
-                StatusMessage = $"Rule '{item.RuleName}' sedang berjalan.";
+                SetStatus("Status_RuleAlreadyRunning", item.RuleName);
                 return;
             }
 
-            StatusMessage = $"{item.RuleName}: {log.StatusLabel} - {log.Message}";
+            SetStatusText($"{item.RuleName}: {log.StatusLabel} - {log.Message}");
         }
         catch (OperationCanceledException)
         {
-            StatusMessage = "Download dibatalkan.";
+            SetStatus("Status_DownloadCancelled");
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Rule '{item.RuleName}' gagal: {ex.Message}";
+            SetStatus("Status_RuleRunFailed", item.RuleName, ex.Message);
         }
     }
 
@@ -447,12 +499,12 @@ public partial class MainWindowViewModel : ObservableObject
 
             _coordinator.AddOrUpdateRule(edited);
             RefreshRules();
-            StatusMessage = $"Rule '{edited.RuleName}' diperbarui.";
+            SetStatus("Status_RuleUpdated", edited.RuleName);
             await SaveAsync();
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Gagal mengubah rule: {ex.Message}";
+            SetStatus("Status_RuleUpdateFailed", ex.Message);
         }
     }
 
@@ -464,8 +516,8 @@ public partial class MainWindowViewModel : ObservableObject
         }
 
         var confirmed = await _dialogService.ConfirmAsync(
-            "Hapus Rule",
-            $"Hapus download rule '{item.RuleName}'?");
+            LocalizationService.Instance["Dialog_DeleteRuleTitle"],
+            LocalizationService.Instance.Format("Dialog_DeleteRuleMessage", item.RuleName));
         if (!confirmed)
         {
             return;
@@ -475,19 +527,21 @@ public partial class MainWindowViewModel : ObservableObject
         {
             _coordinator.RemoveRule(item.Rule.Id);
             RefreshRules();
-            StatusMessage = $"Rule '{item.RuleName}' dihapus.";
+            SetStatus("Status_RuleDeleted", item.RuleName);
             await SaveAsync();
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Gagal menghapus rule: {ex.Message}";
+            SetStatus("Status_RuleDeleteFailed", ex.Message);
         }
     }
 
     private void RuleEnabledChanged(RuleItemViewModel item, bool isEnabled)
     {
         _coordinator?.SetRuleEnabled(item.Rule.Id, isEnabled);
-        StatusMessage = $"Rule '{item.RuleName}' {(isEnabled ? "diaktifkan" : "dinonaktifkan")}.";
+        SetStatus(
+            isEnabled ? "Status_RuleEnabled" : "Status_RuleDisabled",
+            item.RuleName);
         NotifyRuleStateChanged();
         _ = SaveAsync();
     }
@@ -617,12 +671,12 @@ public partial class MainWindowViewModel : ObservableObject
 
         if (_coordinator.CancelTransfer(item.TransferId))
         {
-            StatusMessage = $"Membatalkan transfer '{item.RuleName}'...";
+            SetStatus("Status_CancellingTransfer", item.RuleName);
         }
         else
         {
             // The transfer already ended before the click landed; do not leave the
-            // row stuck on "Membatalkan".
+            // row stuck on "Cancelling".
             item.IsCancelling = false;
         }
     }
@@ -662,17 +716,113 @@ public partial class MainWindowViewModel : ObservableObject
 
     private void OnCoordinatorError(object? sender, string message)
     {
-        Dispatcher.UIThread.Post(() => StatusMessage = message);
+        Dispatcher.UIThread.Post(() => SetStatusText(message));
     }
 
     private void OnSchedulerError(object? sender, string message)
     {
-        Dispatcher.UIThread.Post(() => StatusMessage = message);
+        Dispatcher.UIThread.Post(() => SetStatusText(message));
     }
 
     partial void OnSelectedVpsChanged(VpsProfile? value)
     {
         RefreshRules();
+    }
+
+    public void SelectLanguage(string code)
+    {
+        var language = Languages.FirstOrDefault(candidate =>
+            string.Equals(candidate.Code, code, StringComparison.OrdinalIgnoreCase));
+
+        if (language is not null)
+        {
+            SelectedLanguage = language;
+        }
+    }
+
+    partial void OnSelectedLanguageChanged(LanguageOption value)
+    {
+        if (value is null)
+        {
+            return;
+        }
+
+        LocalizationService.Instance.SetLanguage(value.Code);
+
+        if (_settings is not null &&
+            !string.Equals(_settings.Language, value.Code, StringComparison.Ordinal))
+        {
+            _settings.Language = value.Code;
+            _ = SaveAsync();
+        }
+    }
+
+    private void SetStatus(string key, params object?[] args)
+    {
+        _statusKey = key;
+        _statusArgs = args;
+        StatusMessage = LocalizationService.Instance.Format(key, args);
+    }
+
+    private void SetStatusText(string message)
+    {
+        _statusKey = null;
+        _statusArgs = [];
+        StatusMessage = message;
+    }
+
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        if (!Dispatcher.UIThread.CheckAccess())
+        {
+            Dispatcher.UIThread.Post(RefreshLocalization);
+            return;
+        }
+
+        RefreshLocalization();
+    }
+
+    private void RefreshLocalization()
+    {
+        if (!ReferenceEquals(SelectedLanguage, LocalizationService.Instance.CurrentLanguage))
+        {
+            SelectedLanguage = LocalizationService.Instance.CurrentLanguage;
+        }
+
+        if (_statusKey is not null)
+        {
+            StatusMessage = LocalizationService.Instance.Format(_statusKey, _statusArgs);
+        }
+
+        OnPropertyChanged(nameof(SchedulerStatus));
+        OnPropertyChanged(nameof(VpsCountText));
+        OnPropertyChanged(nameof(RuleCountText));
+        OnPropertyChanged(nameof(LogCountText));
+        OnPropertyChanged(nameof(TransferCountText));
+
+        foreach (var profile in VpsProfiles)
+        {
+            profile.RefreshLocalization();
+        }
+
+        foreach (var rule in Rules)
+        {
+            rule.Refresh();
+        }
+
+        foreach (var transfer in Transfers)
+        {
+            transfer.RefreshLocalization();
+        }
+
+        // TransferLogRecord is not observable; rebuilding the collection forces
+        // every row template to re-evaluate its localized status label.
+        var logs = Logs.ToList();
+        Logs.Clear();
+        foreach (var log in logs)
+        {
+            Logs.Add(log);
+        }
     }
 
     private void NotifyVpsStateChanged()

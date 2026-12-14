@@ -74,6 +74,17 @@ public sealed class DownloadCoordinatorTests
     }
 
     [Fact]
+    public async Task SaveAsync_PersistsSelectedLanguage()
+    {
+        using var fixture = new CoordinatorFixture();
+        fixture.Coordinator.Settings.Language = "ja";
+
+        await fixture.Coordinator.SaveAsync();
+
+        Assert.Equal("ja", fixture.Store.LastSavedSettings!.Language);
+    }
+
+    [Fact]
     public async Task RunRule_RedactsPasswordFromUnexpectedErrors()
     {
         using var fixture = new CoordinatorFixture();

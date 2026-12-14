@@ -1,4 +1,5 @@
 using System.Globalization;
+using EasySCP.Localization;
 using EasySCP.Models;
 
 namespace EasySCP.Services;
@@ -10,17 +11,6 @@ public static class ScheduleCalculator
         DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday,
         DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday
     ];
-
-    private static readonly Dictionary<DayOfWeek, string> DayLabels = new()
-    {
-        [DayOfWeek.Monday] = "Sen",
-        [DayOfWeek.Tuesday] = "Sel",
-        [DayOfWeek.Wednesday] = "Rab",
-        [DayOfWeek.Thursday] = "Kam",
-        [DayOfWeek.Friday] = "Jum",
-        [DayOfWeek.Saturday] = "Sab",
-        [DayOfWeek.Sunday] = "Min"
-    };
 
     public static bool IsDue(
         ScheduleConfig schedule,
@@ -111,21 +101,28 @@ public static class ScheduleCalculator
     {
         if (schedule is null || !schedule.IsAutoScheduleEnabled)
         {
-            return "Manual";
+            return LocalizationService.Instance["Schedule_Manual"];
         }
 
         var description = schedule.IntervalType switch
         {
             ScheduleConfig.TypeDailyAtTime =>
-                $"Harian {schedule.DailyTimeOfDay ?? "-"}",
+                LocalizationService.Instance.Format(
+                    "Schedule_DailyFormat",
+                    schedule.DailyTimeOfDay ?? "-"),
             ScheduleConfig.TypeWeeklyAtTime =>
-                $"Mingguan {DescribeDays(schedule.DaysOfWeek)} {schedule.DailyTimeOfDay ?? "-"}".Trim(),
-            _ => $"Setiap {Math.Max(1, schedule.IntervalMinutes ?? 60)} menit"
+                LocalizationService.Instance.Format(
+                    "Schedule_WeeklyFormat",
+                    DescribeDays(schedule.DaysOfWeek),
+                    schedule.DailyTimeOfDay ?? "-").Trim(),
+            _ => LocalizationService.Instance.Format(
+                "Schedule_IntervalFormat",
+                Math.Max(1, schedule.IntervalMinutes ?? 60))
         };
 
         if (schedule.CatchUpWhenAppOpens)
         {
-            description += " (catch-up)";
+            description += LocalizationService.Instance["Schedule_CatchUpSuffix"];
         }
 
         return description;
@@ -141,10 +138,27 @@ public static class ScheduleCalculator
 
         if (selected.Count == 7)
         {
-            return "setiap hari";
+            return LocalizationService.Instance["Schedule_EveryDay"];
         }
 
-        return string.Join(", ", selected.Select(day => DayLabels[day]));
+        var separator = LocalizationService.Instance["Schedule_DaySeparator"];
+        return string.Join(separator, selected.Select(GetDayLabel));
+    }
+
+    public static string GetDayLabel(DayOfWeek day)
+    {
+        var key = day switch
+        {
+            DayOfWeek.Monday => "Day_Mon",
+            DayOfWeek.Tuesday => "Day_Tue",
+            DayOfWeek.Wednesday => "Day_Wed",
+            DayOfWeek.Thursday => "Day_Thu",
+            DayOfWeek.Friday => "Day_Fri",
+            DayOfWeek.Saturday => "Day_Sat",
+            _ => "Day_Sun"
+        };
+
+        return LocalizationService.Instance[key];
     }
 
     private static bool IsIntervalDue(ScheduleConfig schedule, DateTimeOffset? lastRunAt, DateTimeOffset now)

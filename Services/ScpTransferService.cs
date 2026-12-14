@@ -1,4 +1,5 @@
 using System.Globalization;
+using EasySCP.Localization;
 using EasySCP.Models;
 using Renci.SshNet;
 using Renci.SshNet.Common;
@@ -27,7 +28,12 @@ public sealed class ScpTransferService : IScpTransferService
             var workingDirectory = client.WorkingDirectory;
             return new ConnectionTestResult(
                 true,
-                $"Koneksi berhasil ke {vps.Host}:{vps.Port} (user {vps.Username}, direktori awal {workingDirectory}).");
+                LocalizationService.Instance.Format(
+                    "Scp_ConnectionSuccess",
+                    vps.Host,
+                    vps.Port,
+                    vps.Username,
+                    workingDirectory));
         }
         catch (OperationCanceledException)
         {
@@ -35,7 +41,9 @@ public sealed class ScpTransferService : IScpTransferService
         }
         catch (Exception ex)
         {
-            return new ConnectionTestResult(false, FormatError("Koneksi gagal", ex, vps));
+            return new ConnectionTestResult(
+                false,
+                FormatError(LocalizationService.Instance["Scp_ConnectionFailed"], ex, vps));
         }
     }
 
@@ -108,7 +116,7 @@ public sealed class ScpTransferService : IScpTransferService
         catch (Exception ex)
         {
             return RemoteFileListResult.Failed(
-                FormatError("Gagal membaca daftar file", ex, vps));
+                FormatError(LocalizationService.Instance["Scp_ListFailed"], ex, vps));
         }
     }
 
@@ -128,7 +136,7 @@ public sealed class ScpTransferService : IScpTransferService
         var safeFileName = Path.GetFileName(file.FileName);
         if (string.IsNullOrWhiteSpace(safeFileName) || safeFileName is "." or "..")
         {
-            return TransferResult.Failed("Nama file remote tidak valid.");
+            return TransferResult.Failed(LocalizationService.Instance["Scp_InvalidRemoteFileName"]);
         }
 
         var localDirectory = PathHelper.ExpandUserHome(rule.LocalDownloadDirectory);
@@ -143,13 +151,13 @@ public sealed class ScpTransferService : IScpTransferService
         catch (Exception ex)
         {
             return TransferResult.Failed(
-                FormatError("Folder tujuan tidak dapat dibuat/diakses", ex, vps));
+                FormatError(LocalizationService.Instance["Scp_LocalFolderError"], ex, vps));
         }
 
         if (File.Exists(localFilePath) && !rule.OverwriteExisting)
         {
             return TransferResult.Skipped(
-                "File lokal sudah ada dan opsi overwrite nonaktif.",
+                LocalizationService.Instance["Scp_LocalFileExistsSkipped"],
                 remoteFilePath,
                 localFilePath);
         }
@@ -178,7 +186,7 @@ public sealed class ScpTransferService : IScpTransferService
 
             return new TransferResult(
                 TransferStatus.Success,
-                $"Berhasil mengunduh {safeFileName}.",
+                LocalizationService.Instance.Format("Scp_DownloadSuccess", safeFileName),
                 remoteFilePath,
                 localFilePath,
                 length);
@@ -193,7 +201,7 @@ public sealed class ScpTransferService : IScpTransferService
             TryDeleteFile(tempFilePath);
             return new TransferResult(
                 TransferStatus.Failed,
-                FormatError("Unduhan gagal", ex, vps),
+                FormatError(LocalizationService.Instance["Scp_DownloadFailed"], ex, vps),
                 remoteFilePath,
                 localFilePath,
                 0);
@@ -301,35 +309,35 @@ public sealed class ScpTransferService : IScpTransferService
     {
         if (string.IsNullOrWhiteSpace(vps.Host))
         {
-            return "Host VPS belum diisi.";
+            return LocalizationService.Instance["Scp_ErrorHostRequired"];
         }
 
         if (vps.Port is < 1 or > 65535)
         {
-            return "Port SSH tidak valid (1-65535).";
+            return LocalizationService.Instance["Scp_ErrorPortInvalid"];
         }
 
         if (string.IsNullOrWhiteSpace(vps.Username))
         {
-            return "Username SSH belum diisi.";
+            return LocalizationService.Instance["Scp_ErrorUsernameRequired"];
         }
 
         if (vps.AuthMethod == AuthMethodType.SshKey)
         {
             if (string.IsNullOrWhiteSpace(vps.PrivateKeyPath))
             {
-                return "Path SSH private key belum diisi.";
+                return LocalizationService.Instance["Scp_ErrorKeyPathRequired"];
             }
 
             var keyPath = PathHelper.ExpandUserHome(vps.PrivateKeyPath);
             if (!File.Exists(keyPath))
             {
-                return $"File SSH private key tidak ditemukan: {keyPath}";
+                return LocalizationService.Instance.Format("Scp_ErrorKeyFileNotFound", keyPath);
             }
         }
         else if (string.IsNullOrEmpty(vps.Password))
         {
-            return "Password SSH belum diisi.";
+            return LocalizationService.Instance["Scp_ErrorPasswordRequired"];
         }
 
         return null;
@@ -345,17 +353,17 @@ public sealed class ScpTransferService : IScpTransferService
 
         if (string.IsNullOrWhiteSpace(rule.RemoteDirectory))
         {
-            return "Direktori remote belum diisi.";
+            return LocalizationService.Instance["Scp_ErrorRemoteRequired"];
         }
 
         if (string.IsNullOrWhiteSpace(rule.FileNamePattern))
         {
-            return "Pola/nama file belum diisi.";
+            return LocalizationService.Instance["Scp_ErrorPatternRequired"];
         }
 
         if (string.IsNullOrWhiteSpace(rule.LocalDownloadDirectory))
         {
-            return "Folder download lokal belum diisi.";
+            return LocalizationService.Instance["Scp_ErrorLocalFolderRequired"];
         }
 
         return null;
@@ -365,10 +373,10 @@ public sealed class ScpTransferService : IScpTransferService
     {
         var detail = ex switch
         {
-            SshAuthenticationException => "Autentikasi SSH ditolak.",
-            SftpPathNotFoundException => "Path tidak ditemukan di server.",
-            SftpPermissionDeniedException => "Akses ditolak oleh server.",
-            SshConnectionException => "Koneksi SSH terputus atau tidak dapat dibuka.",
+            SshAuthenticationException => LocalizationService.Instance["Scp_ErrorAuth"],
+            SftpPathNotFoundException => LocalizationService.Instance["Scp_ErrorPathNotFound"],
+            SftpPermissionDeniedException => LocalizationService.Instance["Scp_ErrorPermission"],
+            SshConnectionException => LocalizationService.Instance["Scp_ErrorConnection"],
             _ => ex.Message
         };
 

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using EasySCP.Localization;
 using EasySCP.Models;
 
 namespace EasySCP.Services;
@@ -59,7 +60,7 @@ public sealed class JsonConfigStore : IConfigStore, IDisposable
                 catch (Exception ex)
                 {
                     BackupCorruptFile(ConfigFilePath);
-                    _loadWarnings.Add($"Konfigurasi tidak dapat dibaca dan diarsipkan: {ex.Message}");
+                    _loadWarnings.Add(LocalizationService.Instance.Format("Config_LoadCorrupt", ex.Message));
                 }
             }
 
@@ -74,7 +75,7 @@ public sealed class JsonConfigStore : IConfigStore, IDisposable
                 catch (Exception ex)
                 {
                     BackupCorruptFile(LogFilePath);
-                    _loadWarnings.Add($"Riwayat log tidak dapat dibaca dan diarsipkan: {ex.Message}");
+                    _loadWarnings.Add(LocalizationService.Instance.Format("Config_LogsLoadCorrupt", ex.Message));
                 }
             }
 
@@ -144,6 +145,7 @@ public sealed class JsonConfigStore : IConfigStore, IDisposable
             Version = dto.Version,
             SchedulerTickSeconds = dto.SchedulerTickSeconds > 0 ? dto.SchedulerTickSeconds : 30,
             MaxLogEntries = dto.MaxLogEntries > 0 ? dto.MaxLogEntries : 1000,
+            Language = string.IsNullOrWhiteSpace(dto.Language) ? "en" : dto.Language,
             DownloadRules = dto.DownloadRules ?? new List<DownloadRuleConfig>()
         };
 
@@ -184,7 +186,7 @@ public sealed class JsonConfigStore : IConfigStore, IDisposable
         catch (Exception)
         {
             _loadWarnings.Add(
-                $"Kredensial {field} untuk VPS '{profileName}' tidak dapat didekripsi. Isi ulang kredensial tersebut.");
+                LocalizationService.Instance.Format("Config_CredentialDecryptFailed", field, profileName));
             return null;
         }
     }
@@ -196,6 +198,7 @@ public sealed class JsonConfigStore : IConfigStore, IDisposable
             Version = settings.Version,
             SchedulerTickSeconds = settings.SchedulerTickSeconds,
             MaxLogEntries = settings.MaxLogEntries,
+            Language = settings.Language,
             DownloadRules = settings.DownloadRules
         };
 
@@ -300,6 +303,8 @@ public sealed class JsonConfigStore : IConfigStore, IDisposable
         public int SchedulerTickSeconds { get; set; } = 30;
 
         public int MaxLogEntries { get; set; } = 1000;
+
+        public string? Language { get; set; }
 
         public List<VpsFileDto> VpsProfiles { get; set; } = new();
 

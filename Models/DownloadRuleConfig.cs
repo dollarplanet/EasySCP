@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using EasySCP.Localization;
 
 namespace EasySCP.Models;
 
@@ -55,17 +56,10 @@ public sealed partial class DownloadRuleConfig : ObservableObject
         {
             if (string.IsNullOrWhiteSpace(LastStatus))
             {
-                return "Belum pernah";
+                return LocalizationService.Instance["Status_Never"];
             }
 
-            return LastStatus switch
-            {
-                TransferStatus.Running => "Berjalan",
-                TransferStatus.Success => "Sukses",
-                TransferStatus.Failed => "Gagal",
-                TransferStatus.Skipped => "Dilewati",
-                _ => LastStatus
-            };
+            return StatusText.Label(LastStatus);
         }
     }
 

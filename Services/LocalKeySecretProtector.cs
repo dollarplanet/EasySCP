@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using EasySCP.Localization;
 
 namespace EasySCP.Services;
 
@@ -58,13 +59,13 @@ public sealed class LocalKeySecretProtector : ISecretProtector
         ArgumentNullException.ThrowIfNull(protectedText);
         if (!protectedText.StartsWith(Prefix, StringComparison.Ordinal))
         {
-            throw new FormatException("Format secret tidak dikenali.");
+            throw new FormatException(LocalizationService.Instance["Secret_UnknownFormat"]);
         }
 
         var payload = Convert.FromBase64String(protectedText[Prefix.Length..]);
         if (payload.Length < NonceSize + TagSize)
         {
-            throw new FormatException("Data secret tidak valid.");
+            throw new FormatException(LocalizationService.Instance["Secret_InvalidData"]);
         }
 
         var nonce = payload.AsSpan(0, NonceSize);
@@ -94,7 +95,7 @@ public sealed class LocalKeySecretProtector : ISecretProtector
                 var existing = File.ReadAllBytes(_keyPath);
                 if (existing.Length != KeySize)
                 {
-                    throw new CryptographicException("Ukuran master key tidak valid.");
+                    throw new CryptographicException(LocalizationService.Instance["Secret_InvalidKeySize"]);
                 }
 
                 _key = existing;

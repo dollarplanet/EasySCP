@@ -65,6 +65,22 @@ public sealed class JsonConfigStoreTests
     }
 
     [Fact]
+    public async Task SaveAndLoad_PersistsSelectedLanguage()
+    {
+        using var directory = new TempDirectory();
+        using var store = CreateStore(directory.Path);
+
+        var settings = BuildSettings();
+        settings.Language = "id";
+        await store.SaveConfigAsync(settings);
+
+        using var reopened = CreateStore(directory.Path);
+        var loaded = await reopened.LoadAsync();
+
+        Assert.Equal("id", loaded.Language);
+    }
+
+    [Fact]
     public async Task SaveLogs_WritesSeparateLogFile()
     {
         using var directory = new TempDirectory();

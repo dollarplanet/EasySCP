@@ -8,6 +8,8 @@ public sealed class AppSettings
 
     public int MaxLogEntries { get; set; } = 1000;
 
+    public string Language { get; set; } = "en";
+
     public List<VpsProfile> VpsProfiles { get; set; } = new();
 
     public List<DownloadRuleConfig> DownloadRules { get; set; } = new();

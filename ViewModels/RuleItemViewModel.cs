@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using EasySCP.Localization;
 using EasySCP.Models;
 using EasySCP.Services;
 
@@ -50,13 +51,19 @@ public sealed class RuleItemViewModel : ObservableObject
 
     public bool OverwriteExisting => Rule.OverwriteExisting;
 
-    public string OverwriteLabel => OverwriteExisting ? "Overwrite: ya" : "Overwrite: tidak";
+    public string OverwriteLabel => LocalizationService.Instance[
+        OverwriteExisting ? "Main_OverwriteYes" : "Main_OverwriteNo"];
 
     public string LastStatusLabel => Rule.LastStatusLabel;
 
-    public string LastRunText => Rule.LastRunAt is null
-        ? "Belum pernah dijalankan"
-        : $"Terakhir: {Rule.LastRunAt.Value.LocalDateTime:yyyy-MM-dd HH:mm:ss}";
+    public bool HasLastRun => Rule.LastRunAt is not null;
+
+    public string LastRunLabel => HasLastRun
+        ? LocalizationService.Instance["Main_LastRunLabel"]
+        : LocalizationService.Instance["Main_LastRunNever"];
+
+    public string LastRunTimestamp => Rule.LastRunAt?.LocalDateTime.ToString("yyyy-MM-dd HH:mm:ss")
+                                      ?? string.Empty;
 
     public bool IsRunning => Rule.IsRunning;
 
@@ -85,7 +92,8 @@ public sealed class RuleItemViewModel : ObservableObject
         }
     }
 
-    public string EnabledLabel => IsEnabled ? "Aktif" : "Nonaktif";
+    public string EnabledLabel => LocalizationService.Instance[
+        IsEnabled ? "Status_Active" : "Status_Inactive"];
 
     public void Refresh()
     {
@@ -97,7 +105,9 @@ public sealed class RuleItemViewModel : ObservableObject
         OnPropertyChanged(nameof(OverwriteExisting));
         OnPropertyChanged(nameof(OverwriteLabel));
         OnPropertyChanged(nameof(LastStatusLabel));
-        OnPropertyChanged(nameof(LastRunText));
+        OnPropertyChanged(nameof(HasLastRun));
+        OnPropertyChanged(nameof(LastRunLabel));
+        OnPropertyChanged(nameof(LastRunTimestamp));
         OnPropertyChanged(nameof(IsRunning));
         OnPropertyChanged(nameof(IsSuccess));
         OnPropertyChanged(nameof(IsFailed));

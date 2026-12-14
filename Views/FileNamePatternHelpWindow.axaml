@@ -4,7 +4,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="560" d:DesignHeight="600"
         x:Class="EasySCP.Views.FileNamePatternHelpWindow"
-        Title="Panduan Nama / Pola File"
+        Title="{DynamicResource PatternHelp_WindowTitle}"
         Width="560"
         MaxHeight="680"
         SizeToContent="Height"
@@ -14,64 +14,64 @@
     <Grid RowDefinitions="*,Auto">
         <ScrollViewer Grid.Row="0" Padding="22,20">
             <StackPanel Spacing="4">
-                <TextBlock Text="Panduan Nama / Pola File" Classes="h1" />
-                <TextBlock Text="Field ini menentukan file remote mana yang akan diunduh."
+                <TextBlock Text="{DynamicResource PatternHelp_Heading}" Classes="h1" />
+                <TextBlock Text="{DynamicResource PatternHelp_Description}"
                            Classes="muted" TextWrapping="Wrap" Margin="0,0,0,10" />
 
-                <TextBlock Text="Glob (pencocokan nama file)" Classes="h2" />
-                <TextBlock Text="Pola hanya dibandingkan dengan nama file (bukan path lengkap) dan bersifat case-sensitive."
+                <TextBlock Text="{DynamicResource PatternHelp_GlobHeading}" Classes="h2" />
+                <TextBlock Text="{DynamicResource PatternHelp_GlobDescription}"
                            Classes="small muted" TextWrapping="Wrap" Margin="0,2,0,6" />
 
                 <Border Classes="panel" Padding="12">
                     <StackPanel Spacing="8">
                         <Grid ColumnDefinitions="110,*">
                             <TextBlock Text="*" FontFamily="Cascadia Mono,Consolas,monospace" FontWeight="SemiBold" />
-                            <TextBlock Grid.Column="1" Text="Nol atau lebih karakter. Contoh: access_*.log cocok dengan access_2026-12-14.log."
+                            <TextBlock Grid.Column="1" Text="{DynamicResource PatternHelp_StarDescription}"
                                        Classes="small" TextWrapping="Wrap" />
                         </Grid>
                         <Grid ColumnDefinitions="110,*">
                             <TextBlock Text="?" FontFamily="Cascadia Mono,Consolas,monospace" FontWeight="SemiBold" />
-                            <TextBlock Grid.Column="1" Text="Tepat satu karakter. Contoh: app_?.zip cocok dengan app_1.zip, tidak cocok dengan app_10.zip."
+                            <TextBlock Grid.Column="1" Text="{DynamicResource PatternHelp_QuestionDescription}"
                                        Classes="small" TextWrapping="Wrap" />
                         </Grid>
                         <Grid ColumnDefinitions="110,*">
-                            <TextBlock Text="tanpa wildcard" FontFamily="Cascadia Mono,Consolas,monospace" FontWeight="SemiBold" />
-                            <TextBlock Grid.Column="1" Text="Nama file persis. Contoh: report.csv hanya cocok dengan report.csv."
+                            <TextBlock Text="{DynamicResource PatternHelp_NoWildcard}" FontFamily="Cascadia Mono,Consolas,monospace" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="1" Text="{DynamicResource PatternHelp_NoWildcardDescription}"
                                        Classes="small" TextWrapping="Wrap" />
                         </Grid>
                     </StackPanel>
                 </Border>
 
-                <TextBlock Text="Placeholder tanggal" Classes="h2" Margin="0,14,0,0" />
-                <TextBlock Text="Gunakan {format} dengan format tanggal .NET. Nilai diambil dari waktu lokal saat unduhan dijalankan dan memakai culture invariant."
+                <TextBlock Text="{DynamicResource PatternHelp_DateHeading}" Classes="h2" Margin="0,14,0,0" />
+                <TextBlock Text="{DynamicResource PatternHelp_DateDescription}"
                            Classes="small muted" TextWrapping="Wrap" Margin="0,2,0,6" />
 
                 <Border Classes="panel" Padding="12">
                     <StackPanel Spacing="8">
                         <Grid ColumnDefinitions="150,*">
                             <TextBlock Text="{}{yyyy}" FontFamily="Cascadia Mono,Consolas,monospace" FontWeight="SemiBold" />
-                            <TextBlock Grid.Column="1" Text="Tahun 4 digit, contoh 2026." Classes="small" TextWrapping="Wrap" />
+                            <TextBlock Grid.Column="1" Text="{DynamicResource PatternHelp_YearDescription}" Classes="small" TextWrapping="Wrap" />
                         </Grid>
                         <Grid ColumnDefinitions="150,*">
                             <TextBlock Text="{}{MM}" FontFamily="Cascadia Mono,Consolas,monospace" FontWeight="SemiBold" />
-                            <TextBlock Grid.Column="1" Text="Bulan 2 digit, contoh 12." Classes="small" TextWrapping="Wrap" />
+                            <TextBlock Grid.Column="1" Text="{DynamicResource PatternHelp_MonthDescription}" Classes="small" TextWrapping="Wrap" />
                         </Grid>
                         <Grid ColumnDefinitions="150,*">
                             <TextBlock Text="{}{dd}" FontFamily="Cascadia Mono,Consolas,monospace" FontWeight="SemiBold" />
-                            <TextBlock Grid.Column="1" Text="Tanggal 2 digit, contoh 14." Classes="small" TextWrapping="Wrap" />
+                            <TextBlock Grid.Column="1" Text="{DynamicResource PatternHelp_DayDescription}" Classes="small" TextWrapping="Wrap" />
                         </Grid>
                         <Grid ColumnDefinitions="150,*">
                             <TextBlock Text="{}{yyyy-MM-dd}" FontFamily="Cascadia Mono,Consolas,monospace" FontWeight="SemiBold" />
-                            <TextBlock Grid.Column="1" Text="Tanggal lengkap, contoh 2026-12-14." Classes="small" TextWrapping="Wrap" />
+                            <TextBlock Grid.Column="1" Text="{DynamicResource PatternHelp_FullDateDescription}" Classes="small" TextWrapping="Wrap" />
                         </Grid>
                         <Grid ColumnDefinitions="150,*">
                             <TextBlock Text="{}{yyyyMMdd_HHmmss}" FontFamily="Cascadia Mono,Consolas,monospace" FontWeight="SemiBold" />
-                            <TextBlock Grid.Column="1" Text="Tanggal dan jam, contoh 20261214_011500." Classes="small" TextWrapping="Wrap" />
+                            <TextBlock Grid.Column="1" Text="{DynamicResource PatternHelp_DateTimeDescription}" Classes="small" TextWrapping="Wrap" />
                         </Grid>
                     </StackPanel>
                 </Border>
 
-                <TextBlock Text="Contoh pola lengkap" Classes="h2" Margin="0,14,0,0" />
+                <TextBlock Text="{DynamicResource PatternHelp_ExamplesHeading}" Classes="h2" Margin="0,14,0,0" />
                 <Border Classes="panel" Padding="12">
                     <StackPanel Spacing="8">
                         <TextBlock Text="export_{yyyy-MM-dd}.tar.gz" FontFamily="Cascadia Mono,Consolas,monospace" Classes="small" TextWrapping="Wrap" />
@@ -80,13 +80,13 @@
                     </StackPanel>
                 </Border>
 
-                <TextBlock Text="Catatan" Classes="h2" Margin="0,14,0,0" />
+                <TextBlock Text="{DynamicResource PatternHelp_NotesHeading}" Classes="h2" Margin="0,14,0,0" />
                 <StackPanel Spacing="4">
-                    <TextBlock Text="• Semua file yang cocok akan diunduh, diurutkan dari yang paling baru."
+                    <TextBlock Text="{DynamicResource PatternHelp_Note1}"
                                Classes="small" TextWrapping="Wrap" />
-                    <TextBlock Text="• File disimpan dengan nama aslinya di folder download lokal."
+                    <TextBlock Text="{DynamicResource PatternHelp_Note2}"
                                Classes="small" TextWrapping="Wrap" />
-                    <TextBlock Text="• Placeholder dengan format tidak valid dibiarkan apa adanya."
+                    <TextBlock Text="{DynamicResource PatternHelp_Note3}"
                                Classes="small" TextWrapping="Wrap" />
                 </StackPanel>
             </StackPanel>
@@ -94,7 +94,7 @@
 
         <Border Grid.Row="1" Padding="16,12" BorderBrush="#22808080" BorderThickness="0,1,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                <Button Content="Mengerti" Classes="primary" Click="Close_Click" />
+                <Button Content="{DynamicResource PatternHelp_Close}" Classes="primary" Click="Close_Click" />
             </StackPanel>
         </Border>
     </Grid>

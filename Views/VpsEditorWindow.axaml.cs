@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using EasySCP.Localization;
 using EasySCP.ViewModels;
 
 namespace EasySCP.Views;
@@ -31,7 +32,7 @@ public partial class VpsEditorWindow : Window
     {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Pilih SSH Private Key",
+            Title = LocalizationService.Instance["VpsEditor_PickKeyTitle"],
             AllowMultiple = false
         });
 

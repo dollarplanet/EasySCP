@@ -25,12 +25,17 @@
             <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Spacing="2">
                     <TextBlock Text="Easy SCP" Classes="h1" />
-                    <TextBlock Text="Unduh file dari banyak Cloud VPS melalui SSH/SCP dengan jadwal otomatis selama aplikasi terbuka."
+                    <TextBlock Text="{DynamicResource Main_Subtitle}"
                                Classes="small muted" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <TextBlock Text="{Binding SchedulerStatus}" Classes="small muted" VerticalAlignment="Center" />
-                    <Button Content="Lihat Semua Log" Command="{Binding OpenLogViewerCommand}" Classes="small" />
+                    <Button Content="{DynamicResource Main_ViewAllLogs}" Command="{Binding OpenLogViewerCommand}" Classes="small" />
+                    <Button x:Name="LanguageButton" Classes="small icon"
+                            ToolTip.Tip="{DynamicResource Language_ButtonTooltip}">
+                        <PathIcon Width="16" Height="16"
+                                  Data="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z" />
+                    </Button>
                 </StackPanel>
             </Grid>
         </Border>
@@ -40,13 +45,13 @@
             <DockPanel Margin="12">
                 <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,10">
                     <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="VPS Profiles" Classes="h2" VerticalAlignment="Center" />
-                        <Button Grid.Column="1" Content="+ Tambah VPS" Command="{Binding AddVpsCommand}" Classes="small primary" />
+                        <TextBlock Text="{DynamicResource Main_VpsProfiles}" Classes="h2" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Content="{DynamicResource Main_AddVps}" Command="{Binding AddVpsCommand}" Classes="small primary" />
                     </Grid>
                     <TextBlock Text="{Binding VpsCountText}" Classes="small muted" />
                 </StackPanel>
 
-                <TextBlock DockPanel.Dock="Bottom" Text="Kredensial disimpan terenkripsi di perangkat ini."
+                <TextBlock DockPanel.Dock="Bottom" Text="{DynamicResource Main_VpsCredentialsNote}"
                            Classes="small muted" TextWrapping="Wrap" Margin="0,10,0,0" />
 
                 <ListBox ItemsSource="{Binding VpsProfiles}"
@@ -88,10 +93,10 @@
             <StackPanel Spacing="12" IsVisible="{Binding HasNoSelectedVps}">
                 <Border Classes="panel" Padding="28">
                     <StackPanel Spacing="8">
-                        <TextBlock Text="Belum ada VPS terpilih" Classes="h2" />
-                        <TextBlock Text="Tambahkan profil VPS di sidebar, lalu buat download rule untuk setiap target file."
+                        <TextBlock Text="{DynamicResource Main_NoVpsSelectedTitle}" Classes="h2" />
+                        <TextBlock Text="{DynamicResource Main_NoVpsSelectedBody}"
                                    Classes="muted" TextWrapping="Wrap" />
-                        <Button Content="+ Tambah VPS" Command="{Binding AddVpsCommand}" Classes="primary"
+                        <Button Content="{DynamicResource Main_AddVps}" Command="{Binding AddVpsCommand}" Classes="primary"
                                 HorizontalAlignment="Left" Margin="0,8,0,0" />
                     </StackPanel>
                 </Border>
@@ -105,11 +110,11 @@
                                 <TextBlock Text="{Binding SelectedVps.Name}" Classes="h1" />
                                 <Border Background="#1E8E3E" CornerRadius="10" Padding="8,2" VerticalAlignment="Center"
                                         IsVisible="{Binding SelectedVps.IsEnabled}">
-                                    <TextBlock Text="AKTIF" FontSize="10" FontWeight="Bold" Foreground="White" />
+                                    <TextBlock Text="{DynamicResource Main_StatusActiveBadge}" FontSize="10" FontWeight="Bold" Foreground="White" />
                                 </Border>
                                 <Border Background="#80808080" CornerRadius="10" Padding="8,2" VerticalAlignment="Center"
                                         IsVisible="{Binding SelectedVps.IsDisabled}">
-                                    <TextBlock Text="NONAKTIF" FontSize="10" FontWeight="Bold" Foreground="White" />
+                                    <TextBlock Text="{DynamicResource Main_StatusInactiveBadge}" FontSize="10" FontWeight="Bold" Foreground="White" />
                                 </Border>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="14">
@@ -121,11 +126,11 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                            <Button Content="Test Koneksi" Command="{Binding TestConnectionCommand}" Classes="small" />
-                            <Button Content="Download Semua Rule" Command="{Binding DownloadAllCommand}"
+                            <Button Content="{DynamicResource Main_TestConnection}" Command="{Binding TestConnectionCommand}" Classes="small" />
+                            <Button Content="{DynamicResource Main_DownloadAllRules}" Command="{Binding DownloadAllCommand}"
                                     IsEnabled="{Binding CanDownloadAll}" Classes="small primary" />
-                            <Button Content="Edit VPS" Command="{Binding EditVpsCommand}" Classes="small" />
-                            <Button Content="Hapus VPS" Command="{Binding DeleteVpsCommand}" Classes="small danger" />
+                            <Button Content="{DynamicResource Main_EditVps}" Command="{Binding EditVpsCommand}" Classes="small" />
+                            <Button Content="{DynamicResource Main_DeleteVps}" Command="{Binding DeleteVpsCommand}" Classes="small danger" />
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -133,18 +138,18 @@
                 <Grid RowDefinitions="Auto,*">
                     <Grid ColumnDefinitions="*,Auto" Margin="2,0,2,8">
                         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                            <TextBlock Text="Download Rules" Classes="h2" />
+                            <TextBlock Text="{DynamicResource Main_DownloadRules}" Classes="h2" />
                             <TextBlock Text="{Binding RuleCountText}" Classes="small muted" VerticalAlignment="Center" />
                         </StackPanel>
-                        <Button Grid.Column="1" Content="+ Tambah Rule" Command="{Binding AddRuleCommand}" Classes="small primary" />
+                        <Button Grid.Column="1" Content="{DynamicResource Main_AddRule}" Command="{Binding AddRuleCommand}" Classes="small primary" />
                     </Grid>
 
                     <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                         <StackPanel>
                             <Border Classes="panel" Padding="24" IsVisible="{Binding HasNoRules}">
                                 <StackPanel Spacing="8">
-                                    <TextBlock Text="Belum ada download rule" Classes="h2" />
-                                    <TextBlock Text="Buat rule dengan direktori remote, pola file, folder lokal, dan jadwal otomatis."
+                                    <TextBlock Text="{DynamicResource Main_NoRulesTitle}" Classes="h2" />
+                                    <TextBlock Text="{DynamicResource Main_NoRulesBody}"
                                                Classes="muted" TextWrapping="Wrap" />
                                 </StackPanel>
                             </Border>
@@ -164,16 +169,18 @@
                                                                    Classes.skipped="{Binding IsSkipped}"
                                                                    Classes.running="{Binding IsRunning}"
                                                                    VerticalAlignment="Center" />
-                                                        <TextBlock Text="{Binding LastRunText}" Classes="small muted" VerticalAlignment="Center" />
+                                                        <TextBlock Text="{Binding LastRunLabel}" Classes="small muted" VerticalAlignment="Center" />
+                                                        <TextBlock Text="{Binding LastRunTimestamp}" Classes="small muted" VerticalAlignment="Center"
+                                                                   IsVisible="{Binding HasLastRun}" />
                                                     </StackPanel>
                                                     <StackPanel Orientation="Horizontal" Spacing="5">
-                                                        <TextBlock Text="Remote:" Classes="small muted" />
+                                                        <TextBlock Text="{DynamicResource Main_RemoteLabel}" Classes="small muted" />
                                                         <TextBlock Text="{Binding RemoteDirectory}" Classes="small" />
                                                         <TextBlock Text="•" Classes="small muted" />
                                                         <TextBlock Text="{Binding FileNamePattern}" Classes="small" />
                                                     </StackPanel>
                                                     <StackPanel Orientation="Horizontal" Spacing="5">
-                                                        <TextBlock Text="Lokal:" Classes="small muted" />
+                                                        <TextBlock Text="{DynamicResource Main_LocalLabel}" Classes="small muted" />
                                                         <TextBlock Text="{Binding LocalDownloadDirectory}" Classes="small" TextTrimming="CharacterEllipsis" />
                                                     </StackPanel>
                                                     <StackPanel Orientation="Horizontal" Spacing="14">
@@ -184,10 +191,12 @@
 
                                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                                     <ToggleSwitch IsChecked="{Binding IsEnabled, Mode=TwoWay}"
-                                                                  ToolTip.Tip="Aktifkan / nonaktifkan rule" />
-                                                    <Button Content="Download" Command="{Binding DownloadCommand}" Classes="small primary" />
-                                                    <Button Content="Edit" Command="{Binding EditCommand}" Classes="small" />
-                                                    <Button Content="Hapus" Command="{Binding DeleteCommand}" Classes="small danger" />
+                                                                  OnContent="{DynamicResource Common_On}"
+                                                                  OffContent="{DynamicResource Common_Off}"
+                                                                  ToolTip.Tip="{DynamicResource Main_ToggleRuleTooltip}" />
+                                                    <Button Content="{DynamicResource Common_Download}" Command="{Binding DownloadCommand}" Classes="small primary" />
+                                                    <Button Content="{DynamicResource Common_Edit}" Command="{Binding EditCommand}" Classes="small" />
+                                                    <Button Content="{DynamicResource Common_Delete}" Command="{Binding DeleteCommand}" Classes="small danger" />
                                                 </StackPanel>
                                             </Grid>
                                         </Border>
@@ -207,7 +216,7 @@
                       VerticalAlignment="Stretch"
                       Background="#2A808080"
                       Margin="12,0,12,0"
-                      ToolTip.Tip="Seret untuk mengubah tinggi panel bawah" />
+                      ToolTip.Tip="{DynamicResource Main_SplitterTooltip}" />
 
         <!-- Bottom panel: transfer log + live progress -->
         <Border Grid.Row="3" Grid.ColumnSpan="2" Classes="bottom-panel" Margin="12,6,12,10" MinHeight="120">
@@ -262,7 +271,7 @@
                     <TabItem.Header>
                         <Border Classes="tab-chip">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Text="Log Transfer" Classes="tab-title" />
+                                <TextBlock Text="{DynamicResource Main_LogTransferTab}" Classes="tab-title" />
                                 <TextBlock Text="{Binding LogCountText}" Classes="small tab-count"
                                            VerticalAlignment="Center" />
                             </StackPanel>
@@ -271,13 +280,13 @@
 
                     <DockPanel Margin="4,6,4,0">
                         <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
-                            <TextBlock Text="Log real-time, password/passphrase tidak pernah dicatat."
+                            <TextBlock Text="{DynamicResource Main_LogRealtimeHint}"
                                        Classes="small muted" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1" Text="Urutan terbaru di atas."
+                            <TextBlock Grid.Column="1" Text="{DynamicResource Main_LogNewestFirst}"
                                        Classes="small muted" VerticalAlignment="Center" />
                         </Grid>
 
-                        <TextBlock Text="Belum ada aktivitas transfer."
+                        <TextBlock Text="{DynamicResource Main_NoLogs}"
                                    Classes="muted" IsVisible="{Binding HasNoLogs}" Margin="4,10" />
 
                         <ListBox ItemsSource="{Binding Logs}" IsVisible="{Binding HasLogs}"
@@ -314,7 +323,7 @@
                     <TabItem.Header>
                         <Border Classes="tab-chip">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Text="Progress" Classes="tab-title" />
+                                <TextBlock Text="{DynamicResource Main_ProgressTab}" Classes="tab-title" />
                                 <TextBlock Text="{Binding TransferCountText}" Classes="small tab-count"
                                            VerticalAlignment="Center" />
                             </StackPanel>
@@ -322,7 +331,7 @@
                     </TabItem.Header>
 
                     <Grid Margin="4,6,4,0">
-                        <TextBlock Text="Belum ada transfer. Progress download akan muncul di sini."
+                        <TextBlock Text="{DynamicResource Main_NoTransfers}"
                                    Classes="muted" IsVisible="{Binding HasNoTransfers}" Margin="4,10" />
 
                         <ListBox ItemsSource="{Binding Transfers}" IsVisible="{Binding HasTransfers}"
@@ -353,12 +362,12 @@
                                                        Classes.queued="{Binding IsQueued}"
                                                        Classes.running="{Binding IsRunning}"
                                                        VerticalAlignment="Center" />
-                                            <Button Content="Batalkan"
+                                            <Button Content="{DynamicResource Common_Cancel}"
                                                     Command="{Binding CancelCommand}"
                                                     Classes="small danger"
                                                     IsVisible="{Binding CanCancel}"
                                                     VerticalAlignment="Center"
-                                                    ToolTip.Tip="Batalkan transfer ini" />
+                                                    ToolTip.Tip="{DynamicResource Main_CancelTransferTooltip}" />
                                         </StackPanel>
 
                                         <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"

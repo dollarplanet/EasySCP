@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using EasySCP.Localization;
 using EasySCP.Models;
 using EasySCP.Services;
 
@@ -30,7 +31,7 @@ public sealed partial class TransferProgressItemViewModel : ObservableObject
                     // A queued file can be marked cancelled right away; the
                     // coordinator will simply skip it when its turn comes.
                     Status = TransferStatus.Cancelled;
-                    Message = "Transfer dibatalkan.";
+                    Message = LocalizationService.Instance["Transfer_CancelledMessage"];
                 }
                 else
                 {
@@ -98,16 +99,8 @@ public sealed partial class TransferProgressItemViewModel : ObservableObject
     private bool _isCancelling;
 
     public string StatusLabel => IsCancelling
-        ? "Membatalkan"
-        : Status switch
-        {
-            TransferStatus.Queued => "Menunggu",
-            TransferStatus.Success => "Sukses",
-            TransferStatus.Skipped => "Dilewati",
-            TransferStatus.Cancelled => "Dibatalkan",
-            TransferStatus.Running => "Berjalan",
-            _ => "Gagal"
-        };
+        ? LocalizationService.Instance["Transfer_StatusCancelling"]
+        : StatusText.Label(Status);
 
     public bool IsRunning => Status == TransferStatus.Running;
 
@@ -153,7 +146,7 @@ public sealed partial class TransferProgressItemViewModel : ObservableObject
                 return $"{FormatBytes(BytesTransferred)} / {FormatBytes(TotalBytes)} ({Percent:0}%)";
             }
 
-            return IsRunning ? "Menghitung ukuran..." : string.Empty;
+            return IsRunning ? LocalizationService.Instance["Transfer_CalculatingSize"] : string.Empty;
         }
     }
 
@@ -169,12 +162,12 @@ public sealed partial class TransferProgressItemViewModel : ObservableObject
         {
             if (IsCancelling)
             {
-                return "Membatalkan transfer...";
+                return LocalizationService.Instance["Transfer_CancellingTransfer"];
             }
 
             if (IsQueued && string.IsNullOrWhiteSpace(FileName))
             {
-                return "Menunggu antrian...";
+                return LocalizationService.Instance["Transfer_WaitingQueue"];
             }
 
             if (!IsRunning && !IsQueued && !IsSuccess && !string.IsNullOrWhiteSpace(Message))
@@ -182,8 +175,17 @@ public sealed partial class TransferProgressItemViewModel : ObservableObject
                 return Message;
             }
 
-            return string.IsNullOrWhiteSpace(FileName) ? "Menyiapkan transfer..." : FileName;
+            return string.IsNullOrWhiteSpace(FileName)
+                ? LocalizationService.Instance["Transfer_Preparing"]
+                : FileName;
         }
+    }
+
+    public void RefreshLocalization()
+    {
+        OnPropertyChanged(nameof(StatusLabel));
+        OnPropertyChanged(nameof(DetailText));
+        OnPropertyChanged(nameof(ProgressText));
     }
 
     public void Queue(TransferProgressEventArgs args)

@@ -17,8 +17,8 @@
 
         <Border Grid.Row="1" Padding="16,12" BorderBrush="#22808080" BorderThickness="0,1,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                <Button x:Name="CancelButton" Content="Batal" Click="Cancel_Click" />
-                <Button x:Name="OkButton" Content="OK" Click="Ok_Click" Classes="primary" />
+                <Button x:Name="CancelButton" Content="{DynamicResource Common_Cancel}" Click="Cancel_Click" />
+                <Button x:Name="OkButton" Content="{DynamicResource Common_Ok}" Click="Ok_Click" Classes="primary" />
             </StackPanel>
         </Border>
     </Grid>

@@ -1,3 +1,4 @@
+using EasySCP.Localization;
 using EasySCP.Models;
 
 namespace EasySCP.Services;
@@ -173,7 +174,10 @@ public sealed class DownloadCoordinator : IDisposable
                         vps,
                         activeRule,
                         TransferResult.Skipped(
-                            $"Tidak ada file yang cocok dengan pola '{activeRule.FileNamePattern}' di {activeRule.RemoteDirectory}."),
+                            LocalizationService.Instance.Format(
+                                "Coord_NoMatchingFiles",
+                                activeRule.FileNamePattern,
+                                activeRule.RemoteDirectory)),
                         cancellationToken)
                     .ConfigureAwait(false);
             }
@@ -272,7 +276,7 @@ public sealed class DownloadCoordinator : IDisposable
                         0,
                         file.Length,
                         TransferStatus.Cancelled,
-                        "Transfer dibatalkan.");
+                        LocalizationService.Instance["Transfer_CancelledMessage"]);
                     throw;
                 }
                 catch (OperationCanceledException)
@@ -289,13 +293,13 @@ public sealed class DownloadCoordinator : IDisposable
                         0,
                         file.Length,
                         TransferStatus.Cancelled,
-                        "Transfer dibatalkan.");
+                        LocalizationService.Instance["Transfer_CancelledMessage"]);
                     continue;
                 }
                 catch (Exception ex)
                 {
                     var message = SecretRedactor.Redact(
-                        $"Kesalahan tak terduga: {ex.Message}",
+                        LocalizationService.Instance.Format("Coord_UnexpectedError", ex.Message),
                         vps.Password,
                         vps.KeyPassphrase);
                     result = new TransferResult(
@@ -401,7 +405,7 @@ public sealed class DownloadCoordinator : IDisposable
                     0,
                     0,
                     TransferStatus.Cancelled,
-                    "Transfer dibatalkan.");
+                    LocalizationService.Instance["Transfer_CancelledMessage"]);
             }
 
             lock (_settingsLock)
@@ -415,7 +419,7 @@ public sealed class DownloadCoordinator : IDisposable
         catch (Exception ex)
         {
             var message = SecretRedactor.Redact(
-                $"Kesalahan tak terduga: {ex.Message}",
+                LocalizationService.Instance.Format("Coord_UnexpectedError", ex.Message),
                 vps.Password,
                 vps.KeyPassphrase);
 
@@ -455,7 +459,7 @@ public sealed class DownloadCoordinator : IDisposable
                     0,
                     0,
                     TransferStatus.Cancelled,
-                    "Transfer dihentikan.");
+                    LocalizationService.Instance["Transfer_StoppedMessage"]);
             }
 
             RaiseRuleStatusChanged(activeRule);
@@ -641,7 +645,7 @@ public sealed class DownloadCoordinator : IDisposable
         }
         catch (Exception ex)
         {
-            PersistenceError?.Invoke(this, $"Gagal menyimpan konfigurasi: {ex.Message}");
+            PersistenceError?.Invoke(this, LocalizationService.Instance.Format("Coord_SaveFailed", ex.Message));
         }
         finally
         {
@@ -761,11 +765,15 @@ public sealed class DownloadCoordinator : IDisposable
         var skipped = results.Count(result => result.Status == TransferStatus.Skipped);
         var failed = results.Count(result => result.Status == TransferStatus.Failed);
 
-        var summary =
-            $"{results.Count + cancelledCount} file: {success} sukses, {skipped} dilewati, {failed} gagal";
+        var summary = LocalizationService.Instance.Format(
+            "Coord_AggregateSummary",
+            results.Count + cancelledCount,
+            success,
+            skipped,
+            failed);
         if (cancelledCount > 0)
         {
-            summary += $", {cancelledCount} dibatalkan";
+            summary += LocalizationService.Instance.Format("Coord_AggregateCancelledSuffix", cancelledCount);
         }
 
         summary += ".";
@@ -839,6 +847,7 @@ public sealed class DownloadCoordinator : IDisposable
                 Version = Settings.Version,
                 SchedulerTickSeconds = Settings.SchedulerTickSeconds,
                 MaxLogEntries = Settings.MaxLogEntries,
+                Language = Settings.Language,
                 VpsProfiles = Settings.VpsProfiles.Select(profile => profile.Clone()).ToList(),
                 DownloadRules = Settings.DownloadRules.Select(rule =>
                 {

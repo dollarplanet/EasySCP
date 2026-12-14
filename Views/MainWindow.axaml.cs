@@ -1,4 +1,8 @@
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Interactivity;
+using EasySCP.Localization;
+using EasySCP.Models;
 using EasySCP.Services;
 using EasySCP.ViewModels;
 
@@ -7,6 +11,7 @@ namespace EasySCP.Views;
 public partial class MainWindow : Window
 {
     private readonly MainWindowViewModel _viewModel;
+    private readonly List<RadioButton> _languageButtons = new();
     private bool _closeRequested;
     private bool _shutdownComplete;
 
@@ -15,14 +20,77 @@ public partial class MainWindow : Window
     {
     }
 
-    public MainWindow(IConfigStore configStore, IScpTransferService transferService)
+    public MainWindow(IConfigStore configStore, IScpTransferService transferService, AppSettings? initialSettings = null)
     {
         InitializeComponent();
 
-        _viewModel = new MainWindowViewModel(configStore, transferService, new DialogService(this));
+        _viewModel = new MainWindowViewModel(
+            configStore,
+            transferService,
+            new DialogService(this),
+            initialSettings);
         DataContext = _viewModel;
 
+        BuildLanguageMenu();
+        LocalizationService.Instance.LanguageChanged += OnLanguageChanged;
         Opened += OnOpened;
+    }
+
+    private void BuildLanguageMenu()
+    {
+        var panel = new StackPanel
+        {
+            Spacing = 2,
+            MinWidth = 170
+        };
+
+        foreach (var language in LocalizationService.Instance.Languages)
+        {
+            var item = new RadioButton
+            {
+                GroupName = "EasySCPLanguage",
+                Content = language.NativeName,
+                Tag = language.Code
+            };
+            item.Classes.Add("language");
+            item.Click += Language_Click;
+            _languageButtons.Add(item);
+            panel.Children.Add(item);
+        }
+
+        LanguageButton.Flyout = new Flyout
+        {
+            Content = panel,
+            Placement = PlacementMode.BottomEdgeAlignedRight
+        };
+
+        UpdateLanguageSelection();
+    }
+
+    private void Language_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not RadioButton { Tag: string code })
+        {
+            return;
+        }
+
+        _viewModel.SelectLanguage(code);
+        UpdateLanguageSelection();
+        LanguageButton.Flyout?.Hide();
+    }
+
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        UpdateLanguageSelection();
+    }
+
+    private void UpdateLanguageSelection()
+    {
+        var currentCode = LocalizationService.Instance.CurrentLanguage.Code;
+        foreach (var item in _languageButtons)
+        {
+            item.IsChecked = string.Equals(item.Tag as string, currentCode, StringComparison.Ordinal);
+        }
     }
 
     private async void OnOpened(object? sender, EventArgs e)
@@ -33,7 +101,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            _viewModel.StatusMessage = $"Aplikasi gagal dimulai: {ex.Message}";
+            _viewModel.StatusMessage = LocalizationService.Instance.Format("Status_AppStartupFailed", ex.Message);
         }
     }
 

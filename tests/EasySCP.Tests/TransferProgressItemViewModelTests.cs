@@ -85,7 +85,7 @@ public sealed class TransferProgressItemViewModelTests
         Assert.True(item.IsQueued);
         Assert.False(item.IsRunning);
         Assert.True(item.CanCancel);
-        Assert.Equal("Menunggu", item.StatusLabel);
+        Assert.Equal("Queued", item.StatusLabel);
         Assert.Equal(10 * 1024 * 1024, item.TotalBytes);
 
         item.Start(new TransferProgressEventArgs(
@@ -102,14 +102,14 @@ public sealed class TransferProgressItemViewModelTests
         Assert.True(item.IsRunning);
         Assert.False(item.IsQueued);
         Assert.True(item.CanCancel);
-        Assert.Equal("Berjalan", item.StatusLabel);
+        Assert.Equal("Running", item.StatusLabel);
         Assert.Equal(10 * 1024 * 1024, item.TotalBytes);
 
         item.CancelCommand.Execute(null);
 
         Assert.True(cancelled);
         Assert.True(item.IsCancelling);
-        Assert.Equal("Membatalkan", item.StatusLabel);
+        Assert.Equal("Cancelling", item.StatusLabel);
     }
 
     [Fact]
@@ -147,7 +147,7 @@ public sealed class TransferProgressItemViewModelTests
             TransferStatus.Success,
             "Berhasil mengunduh backup.tar.gz."));
 
-        Assert.Equal("Sukses", item.StatusLabel);
+        Assert.Equal("Success", item.StatusLabel);
         Assert.False(item.HasSpeed);
         Assert.Empty(item.SpeedText);
         Assert.Equal(100d, item.Percent);

@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using EasySCP.Localization;
 
 namespace EasySCP.Views;
 
@@ -15,7 +16,8 @@ public partial class MessageDialogWindow : Window
         InitializeComponent();
         Title = title;
         MessageText.Text = message;
-        OkButton.Content = isConfirm ? "Ya, lanjutkan" : "OK";
+        OkButton.Content = LocalizationService.Instance[
+            isConfirm ? "Common_ConfirmYes" : "Common_Ok"];
         CancelButton.IsVisible = isConfirm;
     }
 

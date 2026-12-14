@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using EasySCP.Localization;
 using EasySCP.ViewModels;
 
 namespace EasySCP.Views;
@@ -31,7 +32,7 @@ public partial class DownloadRuleEditorWindow : Window
     {
         var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
-            Title = "Pilih Folder Download Lokal",
+            Title = LocalizationService.Instance["RuleEditor_PickFolderTitle"],
             AllowMultiple = false
         });
 
