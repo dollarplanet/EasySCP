@@ -86,6 +86,10 @@ public sealed class JsonConfigStore : IConfigStore, IDisposable
                 }
 
                 rule.Schedule.DaysOfWeek ??= new List<DayOfWeek>();
+
+                // A persisted "Running" status means the previous session ended
+                // mid-transfer; it must not lock the rule's download button.
+                rule.ClearTransientStatus();
             }
 
             return settings;

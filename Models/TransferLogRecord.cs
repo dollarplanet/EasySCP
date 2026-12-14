@@ -56,6 +56,8 @@ public sealed class TransferLogRecord
         TransferStatus.Success => "Sukses",
         TransferStatus.Skipped => "Dilewati",
         TransferStatus.Running => "Berjalan",
+        TransferStatus.Queued => "Menunggu",
+        TransferStatus.Cancelled => "Dibatalkan",
         _ => "Gagal"
     };
 

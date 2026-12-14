@@ -147,6 +147,35 @@ public sealed class JsonConfigStoreTests
         Assert.Empty(rule.Schedule.DaysOfWeek);
     }
 
+    [Fact]
+    public async Task LoadConfig_ClearsStaleRunningStatus()
+    {
+        using var directory = new TempDirectory();
+        using var store = CreateStore(directory.Path);
+        await File.WriteAllTextAsync(store.ConfigFilePath, """
+            {
+              "vpsProfiles": [],
+              "downloadRules": [
+                {
+                  "id": "r1",
+                  "vpsId": "v1",
+                  "ruleName": "Stale",
+                  "remoteDirectory": "/tmp",
+                  "fileNamePattern": "*.log",
+                  "localDownloadDirectory": "/tmp/out",
+                  "lastStatus": "Running"
+                }
+              ]
+            }
+            """);
+
+        var loaded = await store.LoadAsync();
+
+        var rule = Assert.Single(loaded.DownloadRules);
+        Assert.Null(rule.LastStatus);
+        Assert.False(rule.IsRunning);
+    }
+
     private static JsonConfigStore CreateStore(string directory)
     {
         return new JsonConfigStore(new LocalKeySecretProtector(directory), directory);

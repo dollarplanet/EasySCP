@@ -34,6 +34,9 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private string _schedulerStatus = "Scheduler belum aktif";
 
+    [ObservableProperty]
+    private int _selectedPanelTabIndex;
+
     public MainWindowViewModel(
         IConfigStore configStore,
         IScpTransferService transferService,
@@ -49,6 +52,8 @@ public partial class MainWindowViewModel : ObservableObject
     public ObservableCollection<RuleItemViewModel> Rules { get; } = new();
 
     public ObservableCollection<TransferLogRecord> Logs { get; } = new();
+
+    public ObservableCollection<TransferProgressItemViewModel> Transfers { get; } = new();
 
     public bool HasSelectedVps => SelectedVps is not null;
 
@@ -70,11 +75,19 @@ public partial class MainWindowViewModel : ObservableObject
 
     public bool HasNoLogs => Logs.Count == 0;
 
+    public bool HasTransfers => Transfers.Count > 0;
+
+    public bool HasNoTransfers => Transfers.Count == 0;
+
+    public int RunningTransferCount => Transfers.Count(item => item.IsRunning);
+
     public string VpsCountText => $"{VpsProfiles.Count} VPS terdaftar";
 
     public string RuleCountText => $"{Rules.Count(r => r.IsEnabled)} rule aktif";
 
     public string LogCountText => $"{Logs.Count} log";
+
+    public string TransferCountText => $"{RunningTransferCount} berjalan";
 
     public async Task InitializeAsync()
     {
@@ -108,6 +121,7 @@ public partial class MainWindowViewModel : ObservableObject
         _coordinator = new DownloadCoordinator(_configStore, _transferService, _settings);
         _coordinator.LogAdded += OnLogAdded;
         _coordinator.RuleStatusChanged += OnRuleStatusChanged;
+        _coordinator.TransferProgressChanged += OnTransferProgressChanged;
         _coordinator.PersistenceError += OnCoordinatorError;
 
         foreach (var profile in _settings.VpsProfiles)
@@ -155,6 +169,9 @@ public partial class MainWindowViewModel : ObservableObject
 
             if (_coordinator is not null)
             {
+                // Let cancelled transfers unwind so their previous status (not the
+                // transient "Running" state) is what gets persisted.
+                await _coordinator.WaitForIdleAsync(TimeSpan.FromSeconds(10));
                 await _coordinator.SaveAsync();
                 _coordinator.Dispose();
             }
@@ -527,6 +544,122 @@ public partial class MainWindowViewModel : ObservableObject
         });
     }
 
+    private void OnTransferProgressChanged(object? sender, TransferProgressEventArgs args)
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            var item = Transfers.FirstOrDefault(candidate => candidate.TransferId == args.TransferId);
+            switch (args.Phase)
+            {
+                case TransferProgressPhase.Queued:
+                    if (item is not null)
+                    {
+                        Transfers.Remove(item);
+                    }
+
+                    item = new TransferProgressItemViewModel(
+                        args.TransferId,
+                        args.VpsName,
+                        args.RuleName,
+                        CancelTransfer);
+                    item.Queue(args);
+                    Transfers.Insert(0, item);
+                    TrimTransfers();
+                    SortTransfers();
+                    SelectedPanelTabIndex = 1;
+                    NotifyTransferStateChanged();
+                    break;
+
+                case TransferProgressPhase.Started:
+                    if (item is null)
+                    {
+                        item = new TransferProgressItemViewModel(
+                            args.TransferId,
+                            args.VpsName,
+                            args.RuleName,
+                            CancelTransfer);
+                        Transfers.Insert(0, item);
+                        TrimTransfers();
+                    }
+
+                    item.Start(args);
+                    SortTransfers();
+                    SelectedPanelTabIndex = 1;
+                    NotifyTransferStateChanged();
+                    break;
+
+                case TransferProgressPhase.Progress:
+                    item?.Apply(new TransferProgressInfo(
+                        args.TransferId,
+                        args.VpsName,
+                        args.RuleName,
+                        args.FileName,
+                        args.BytesTransferred,
+                        args.TotalBytes));
+                    break;
+
+                case TransferProgressPhase.Finished:
+                    item?.Finish(args);
+                    SortTransfers();
+                    NotifyTransferStateChanged();
+                    break;
+            }
+        });
+    }
+
+    private void CancelTransfer(TransferProgressItemViewModel item)
+    {
+        if (_coordinator is null)
+        {
+            item.IsCancelling = false;
+            return;
+        }
+
+        if (_coordinator.CancelTransfer(item.TransferId))
+        {
+            StatusMessage = $"Membatalkan transfer '{item.RuleName}'...";
+        }
+        else
+        {
+            // The transfer already ended before the click landed; do not leave the
+            // row stuck on "Membatalkan".
+            item.IsCancelling = false;
+        }
+    }
+
+    private void TrimTransfers()
+    {
+        const int maxTransfers = 20;
+        while (Transfers.Count > maxTransfers)
+        {
+            var candidate = Transfers.LastOrDefault(transfer => !transfer.IsRunning && !transfer.IsQueued);
+            if (candidate is null)
+            {
+                break;
+            }
+
+            Transfers.Remove(candidate);
+        }
+    }
+
+    private void SortTransfers()
+    {
+        // Running transfers stay on top, queued ones in the middle and finished
+        // ones at the bottom. OrderBy is stable, so recency is preserved inside
+        // each group.
+        var targetIndex = 0;
+        foreach (var item in Transfers.OrderBy(transfer => transfer.SortRank).ToList())
+        {
+            var currentIndex = Transfers.IndexOf(item);
+            if (currentIndex != targetIndex)
+            {
+                Transfers.Move(currentIndex, targetIndex);
+            }
+
+            targetIndex++;
+        }
+    }
+
     private void OnCoordinatorError(object? sender, string message)
     {
         Dispatcher.UIThread.Post(() => StatusMessage = message);
@@ -563,6 +696,14 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(HasLogs));
         OnPropertyChanged(nameof(HasNoLogs));
         OnPropertyChanged(nameof(LogCountText));
+    }
+
+    private void NotifyTransferStateChanged()
+    {
+        OnPropertyChanged(nameof(HasTransfers));
+        OnPropertyChanged(nameof(HasNoTransfers));
+        OnPropertyChanged(nameof(RunningTransferCount));
+        OnPropertyChanged(nameof(TransferCountText));
     }
 
     private CancellationToken LifetimeToken => _lifetimeCancellation?.Token ?? CancellationToken.None;

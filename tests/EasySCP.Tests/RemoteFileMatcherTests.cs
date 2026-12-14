@@ -37,6 +37,22 @@ public sealed class RemoteFileMatcherTests
     }
 
     [Fact]
+    public void FindMatches_ReturnsAllMatchingFilesNewestFirst()
+    {
+        var files = new[]
+        {
+            new RemoteFileEntry("app_1.zip", Reference.AddDays(-2), 10),
+            new RemoteFileEntry("app_2.zip", Reference.AddDays(-1), 20),
+            new RemoteFileEntry("app_3.zip", Reference.AddDays(-3), 30),
+            new RemoteFileEntry("other.zip", Reference, 40)
+        };
+
+        var matches = RemoteFileMatcher.FindMatches("app_*.zip", files);
+
+        Assert.Equal(new[] { "app_2.zip", "app_1.zip", "app_3.zip" }, matches.Select(match => match.Name));
+    }
+
+    [Fact]
     public void FindBestMatch_SelectsNewestMatchingFile()
     {
         var files = new[]

@@ -99,6 +99,19 @@ public sealed partial class DownloadRuleConfig : ObservableObject
         };
     }
 
+    /// <summary>
+    /// Drops the transient "Running" state. A rule cannot be running before the
+    /// application starts, and this status must never survive a restart or be
+    /// persisted while a transfer is in flight.
+    /// </summary>
+    public void ClearTransientStatus()
+    {
+        if (LastStatus == TransferStatus.Running)
+        {
+            LastStatus = null;
+        }
+    }
+
     public void CopyFrom(DownloadRuleConfig other)
     {
         VpsId = other.VpsId;

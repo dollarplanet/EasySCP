@@ -12,7 +12,14 @@
         Width="1240" Height="820"
         MinWidth="1000" MinHeight="680">
 
-    <Grid RowDefinitions="Auto,*,230,Auto" ColumnDefinitions="300,*">
+    <Grid ColumnDefinitions="300,*">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" MinHeight="180" />
+            <RowDefinition Height="5" />
+            <RowDefinition Height="250" MinHeight="140" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
         <!-- Header -->
         <Border Grid.Row="0" Grid.ColumnSpan="2" Padding="18,14" BorderBrush="#22808080" BorderThickness="0,0,0,1">
             <Grid ColumnDefinitions="*,Auto">
@@ -193,57 +200,203 @@
             </StackPanel>
         </Grid>
 
-        <!-- Log panel -->
-        <Border Grid.Row="2" Grid.ColumnSpan="2" Classes="panel" Margin="12,0,12,10">
-            <DockPanel Margin="12,10">
-                <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
-                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <TextBlock Text="Log Transfer" Classes="h2" />
-                        <TextBlock Text="{Binding LogCountText}" Classes="small muted" VerticalAlignment="Center" />
-                    </StackPanel>
-                    <TextBlock Grid.Column="1" Text="Log real-time, password/passphrase tidak pernah dicatat."
-                               Classes="small muted" VerticalAlignment="Center" />
-                </Grid>
+        <!-- Draggable divider between the main content and the bottom panel -->
+        <GridSplitter Grid.Row="2" Grid.ColumnSpan="2"
+                      ResizeDirection="Rows"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Stretch"
+                      Background="#2A808080"
+                      Margin="12,0,12,0"
+                      ToolTip.Tip="Seret untuk mengubah tinggi panel bawah" />
 
-                <TextBlock Text="Belum ada aktivitas transfer."
-                           Classes="muted" IsVisible="{Binding HasNoLogs}" Margin="4,10" />
+        <!-- Bottom panel: transfer log + live progress -->
+        <Border Grid.Row="3" Grid.ColumnSpan="2" Classes="bottom-panel" Margin="12,6,12,10" MinHeight="120">
+            <TabControl Classes="book"
+                        Margin="8,2,8,8"
+                        Background="Transparent"
+                        SelectedIndex="{Binding SelectedPanelTabIndex, Mode=TwoWay}">
+                <TabControl.Styles>
+                    <Style Selector="TabControl.book">
+                        <Setter Property="Padding" Value="0" />
+                    </Style>
+                    <Style Selector="TabItem">
+                        <Setter Property="FontSize" Value="13" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                        <Setter Property="MinHeight" Value="0" />
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Margin" Value="0,0,6,0" />
+                        <Setter Property="Background" Value="Transparent" />
+                    </Style>
+                    <Style Selector="Border.tab-chip">
+                        <Setter Property="Background" Value="#16808080" />
+                        <Setter Property="BorderBrush" Value="#2A808080" />
+                        <Setter Property="BorderThickness" Value="1" />
+                        <Setter Property="CornerRadius" Value="9,9,2,2" />
+                        <Setter Property="Padding" Value="18,7" />
+                    </Style>
+                    <Style Selector="TabItem:pointerover Border.tab-chip">
+                        <Setter Property="Background" Value="#26808080" />
+                    </Style>
+                    <Style Selector="TabItem:selected Border.tab-chip">
+                        <Setter Property="Background" Value="#2F6FED" />
+                        <Setter Property="BorderBrush" Value="#5B91F5" />
+                    </Style>
+                    <Style Selector="TextBlock.tab-title">
+                        <Setter Property="FontSize" Value="14" />
+                        <Setter Property="FontWeight" Value="Bold" />
+                        <Setter Property="Foreground" Value="#B9C0C8" />
+                        <Setter Property="VerticalAlignment" Value="Center" />
+                    </Style>
+                    <Style Selector="TabItem:selected TextBlock.tab-title">
+                        <Setter Property="Foreground" Value="White" />
+                    </Style>
+                    <Style Selector="TextBlock.tab-count">
+                        <Setter Property="Foreground" Value="#8A929A" />
+                    </Style>
+                    <Style Selector="TabItem:selected TextBlock.tab-count">
+                        <Setter Property="Foreground" Value="#DCE7FF" />
+                    </Style>
+                </TabControl.Styles>
 
-                <ListBox ItemsSource="{Binding Logs}" IsVisible="{Binding HasLogs}"
-                         Background="Transparent" BorderThickness="0">
-                    <ListBox.Styles>
-                        <Style Selector="ListBoxItem">
-                            <Setter Property="Padding" Value="4,3" />
-                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                        </Style>
-                    </ListBox.Styles>
-                    <ListBox.ItemTemplate>
-                        <DataTemplate x:DataType="models:TransferLogRecord">
-                            <Grid ColumnDefinitions="140,120,120,2*,80,80" RowDefinitions="Auto,Auto">
-                                <TextBlock Text="{Binding TimestampText}" Classes="small muted" />
-                                <TextBlock Grid.Column="1" Text="{Binding VpsName}" Classes="small" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Grid.Column="2" Text="{Binding RuleName}" Classes="small" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Grid.Column="3" Text="{Binding LocalFilePath}" Classes="small" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Grid.Column="4" Text="{Binding FileSizeText}" Classes="small muted" />
-                                <TextBlock Grid.Column="5" Text="{Binding StatusLabel}"
-                                           Classes="status"
-                                           Classes.success="{Binding IsSuccess}"
-                                           Classes.failed="{Binding IsFailed}"
-                                           Classes.skipped="{Binding IsSkipped}" />
-                                <TextBlock Grid.Row="1" Grid.ColumnSpan="6" Text="{Binding Message}" Classes="small muted"
-                                           IsVisible="{Binding HasMessage}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
-                            </Grid>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-            </DockPanel>
+                <TabItem>
+                    <TabItem.Header>
+                        <Border Classes="tab-chip">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="Log Transfer" Classes="tab-title" />
+                                <TextBlock Text="{Binding LogCountText}" Classes="small tab-count"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                    </TabItem.Header>
+
+                    <DockPanel Margin="4,6,4,0">
+                        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+                            <TextBlock Text="Log real-time, password/passphrase tidak pernah dicatat."
+                                       Classes="small muted" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="Urutan terbaru di atas."
+                                       Classes="small muted" VerticalAlignment="Center" />
+                        </Grid>
+
+                        <TextBlock Text="Belum ada aktivitas transfer."
+                                   Classes="muted" IsVisible="{Binding HasNoLogs}" Margin="4,10" />
+
+                        <ListBox ItemsSource="{Binding Logs}" IsVisible="{Binding HasLogs}"
+                                 Background="Transparent" BorderThickness="0">
+                            <ListBox.Styles>
+                                <Style Selector="ListBoxItem">
+                                    <Setter Property="Padding" Value="4,3" />
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                </Style>
+                            </ListBox.Styles>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="models:TransferLogRecord">
+                                    <Grid ColumnDefinitions="140,120,120,2*,80,80" RowDefinitions="Auto,Auto">
+                                        <TextBlock Text="{Binding TimestampText}" Classes="small muted" />
+                                        <TextBlock Grid.Column="1" Text="{Binding VpsName}" Classes="small" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="2" Text="{Binding RuleName}" Classes="small" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="3" Text="{Binding LocalFilePath}" Classes="small" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="4" Text="{Binding FileSizeText}" Classes="small muted" />
+                                        <TextBlock Grid.Column="5" Text="{Binding StatusLabel}"
+                                                   Classes="status"
+                                                   Classes.success="{Binding IsSuccess}"
+                                                   Classes.failed="{Binding IsFailed}"
+                                                   Classes.skipped="{Binding IsSkipped}" />
+                                        <TextBlock Grid.Row="1" Grid.ColumnSpan="6" Text="{Binding Message}" Classes="small muted"
+                                                   IsVisible="{Binding HasMessage}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </TabItem>
+
+                <TabItem>
+                    <TabItem.Header>
+                        <Border Classes="tab-chip">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="Progress" Classes="tab-title" />
+                                <TextBlock Text="{Binding TransferCountText}" Classes="small tab-count"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                    </TabItem.Header>
+
+                    <Grid Margin="4,6,4,0">
+                        <TextBlock Text="Belum ada transfer. Progress download akan muncul di sini."
+                                   Classes="muted" IsVisible="{Binding HasNoTransfers}" Margin="4,10" />
+
+                        <ListBox ItemsSource="{Binding Transfers}" IsVisible="{Binding HasTransfers}"
+                                 Background="Transparent" BorderThickness="0">
+                            <ListBox.Styles>
+                                <Style Selector="ListBoxItem">
+                                    <Setter Property="Padding" Value="4,5" />
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                </Style>
+                            </ListBox.Styles>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:TransferProgressItemViewModel">
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock Text="{Binding VpsName}" Classes="small" FontWeight="SemiBold" />
+                                            <TextBlock Text="•" Classes="small muted" />
+                                            <TextBlock Text="{Binding RuleName}" Classes="small" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                                    Spacing="10" HorizontalAlignment="Right"
+                                                    VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding StatusLabel}"
+                                                       Classes="status"
+                                                       Classes.success="{Binding IsSuccess}"
+                                                       Classes.failed="{Binding IsFailed}"
+                                                       Classes.skipped="{Binding IsSkipped}"
+                                                       Classes.cancelled="{Binding IsCancelled}"
+                                                       Classes.queued="{Binding IsQueued}"
+                                                       Classes.running="{Binding IsRunning}"
+                                                       VerticalAlignment="Center" />
+                                            <Button Content="Batalkan"
+                                                    Command="{Binding CancelCommand}"
+                                                    Classes="small danger"
+                                                    IsVisible="{Binding CanCancel}"
+                                                    VerticalAlignment="Center"
+                                                    ToolTip.Tip="Batalkan transfer ini" />
+                                        </StackPanel>
+
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                                   Text="{Binding DetailText}"
+                                                   Classes="small muted" TextTrimming="CharacterEllipsis"
+                                                   Margin="0,2,0,0" />
+
+                                        <Grid Grid.Row="2" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto,Auto" Margin="0,5,0,0">
+                                            <ProgressBar Classes="transfer"
+                                                         Classes.success="{Binding IsSuccess}"
+                                                         Classes.failed="{Binding IsFailed}"
+                                                         Classes.skipped="{Binding IsSkipped}"
+                                                         Classes.cancelled="{Binding IsCancelled}"
+                                                         Classes.queued="{Binding IsQueued}"
+                                                         Value="{Binding Percent}"
+                                                         Maximum="100"
+                                                         IsIndeterminate="{Binding IsIndeterminate}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding ProgressText}" Classes="small muted"
+                                                       VerticalAlignment="Center" Margin="10,0,0,0" />
+                                            <TextBlock Grid.Column="2" Text="{Binding SpeedText}" Classes="small"
+                                                       FontWeight="SemiBold" VerticalAlignment="Center"
+                                                       IsVisible="{Binding HasSpeed}" Margin="12,0,0,0" />
+                                        </Grid>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+                </TabItem>
+            </TabControl>
         </Border>
 
         <!-- Status bar -->
-        <Border Grid.Row="3" Grid.ColumnSpan="2" Padding="14,7" BorderBrush="#22808080" BorderThickness="0,1,0,0">
+        <Border Grid.Row="4" Grid.ColumnSpan="2" Padding="14,7" BorderBrush="#22808080" BorderThickness="0,1,0,0">
             <Grid ColumnDefinitions="Auto,*,Auto">
                 <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Width="90" Height="4" VerticalAlignment="Center" />
                 <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" Classes="small muted" Margin="10,0" TextTrimming="CharacterEllipsis" />
-                <TextBlock Grid.Column="2" Text="SCP / SSH.NET" Classes="small muted" />
+                <TextBlock Grid.Column="2" Text="SFTP / SSH.NET" Classes="small muted" />
             </Grid>
         </Border>
     </Grid>

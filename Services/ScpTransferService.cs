@@ -8,6 +8,7 @@ namespace EasySCP.Services;
 public sealed class ScpTransferService : IScpTransferService
 {
     private const int CopyBufferSize = 81920;
+    private const int ProgressReportIntervalMs = 100;
 
     public async Task<ConnectionTestResult> TestConnectionAsync(
         VpsProfile vps,
@@ -38,9 +39,84 @@ public sealed class ScpTransferService : IScpTransferService
         }
     }
 
-    public async Task<TransferResult> DownloadRuleAsync(
+    public async Task<RemoteFileListResult> ListMatchingFilesAsync(
         VpsProfile vps,
         DownloadRuleConfig rule,
+        CancellationToken cancellationToken = default)
+    {
+        var validationError = ValidateRule(vps, rule);
+        if (validationError is not null)
+        {
+            return RemoteFileListResult.Failed(validationError);
+        }
+
+        var remoteDirectory = NormalizeRemoteDirectory(rule.RemoteDirectory);
+        var expandedPattern = RemoteFileMatcher.ExpandDatePlaceholders(
+            rule.FileNamePattern.Trim(),
+            DateTimeOffset.Now);
+
+        try
+        {
+            using var client = new SftpClient(CreateConnectionInfo(vps));
+            await client.ConnectAsync(cancellationToken).ConfigureAwait(false);
+
+            if (!RemoteFileMatcher.ContainsWildcard(expandedPattern))
+            {
+                try
+                {
+                    var attributes = await client
+                        .GetAttributesAsync(
+                            CombineRemotePath(remoteDirectory, expandedPattern),
+                            cancellationToken)
+                        .ConfigureAwait(false);
+                    if (attributes.IsDirectory)
+                    {
+                        return RemoteFileListResult.Ok(Array.Empty<RemoteFileMatch>());
+                    }
+
+                    return RemoteFileListResult.Ok(
+                        new[] { new RemoteFileMatch(expandedPattern, attributes.Size) });
+                }
+                catch (SftpPathNotFoundException)
+                {
+                    return RemoteFileListResult.Ok(Array.Empty<RemoteFileMatch>());
+                }
+            }
+
+            var entries = new List<RemoteFileEntry>();
+            await foreach (var file in client
+                               .ListDirectoryAsync(remoteDirectory, cancellationToken)
+                               .ConfigureAwait(false))
+            {
+                if (!file.IsRegularFile || file.Name is "." or "..")
+                {
+                    continue;
+                }
+
+                entries.Add(new RemoteFileEntry(file.Name, file.LastWriteTimeUtc, file.Length));
+            }
+
+            var matches = RemoteFileMatcher.FindMatches(expandedPattern, entries)
+                .Select(entry => new RemoteFileMatch(entry.Name, entry.Length))
+                .ToList();
+            return RemoteFileListResult.Ok(matches);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            return RemoteFileListResult.Failed(
+                FormatError("Gagal membaca daftar file", ex, vps));
+        }
+    }
+
+    public async Task<TransferResult> DownloadFileAsync(
+        VpsProfile vps,
+        DownloadRuleConfig rule,
+        RemoteFileMatch file,
+        IProgress<TransferProgressInfo>? progress = null,
         CancellationToken cancellationToken = default)
     {
         var validationError = ValidateRule(vps, rule);
@@ -49,11 +125,16 @@ public sealed class ScpTransferService : IScpTransferService
             return TransferResult.Failed(validationError);
         }
 
+        var safeFileName = Path.GetFileName(file.FileName);
+        if (string.IsNullOrWhiteSpace(safeFileName) || safeFileName is "." or "..")
+        {
+            return TransferResult.Failed("Nama file remote tidak valid.");
+        }
+
         var localDirectory = PathHelper.ExpandUserHome(rule.LocalDownloadDirectory);
         var remoteDirectory = NormalizeRemoteDirectory(rule.RemoteDirectory);
-        var expandedPattern = RemoteFileMatcher.ExpandDatePlaceholders(
-            rule.FileNamePattern.Trim(),
-            DateTimeOffset.Now);
+        var remoteFilePath = CombineRemotePath(remoteDirectory, safeFileName);
+        var localFilePath = Path.Combine(localDirectory, safeFileName);
 
         try
         {
@@ -65,100 +146,98 @@ public sealed class ScpTransferService : IScpTransferService
                 FormatError("Folder tujuan tidak dapat dibuat/diakses", ex, vps));
         }
 
+        if (File.Exists(localFilePath) && !rule.OverwriteExisting)
+        {
+            return TransferResult.Skipped(
+                "File lokal sudah ada dan opsi overwrite nonaktif.",
+                remoteFilePath,
+                localFilePath);
+        }
+
+        var tempFilePath = localFilePath + ".part";
         try
         {
-            var remoteFileName = await ResolveRemoteFileNameAsync(
-                vps,
-                remoteDirectory,
-                expandedPattern,
-                cancellationToken).ConfigureAwait(false);
-
-            if (remoteFileName is null)
+            if (File.Exists(tempFilePath))
             {
-                return TransferResult.Skipped(
-                    $"Tidak ada file yang cocok dengan pola '{rule.FileNamePattern}' di {remoteDirectory}.");
+                File.Delete(tempFilePath);
             }
 
-            var safeFileName = Path.GetFileName(remoteFileName);
-            if (string.IsNullOrWhiteSpace(safeFileName) || safeFileName is "." or "..")
-            {
-                return TransferResult.Failed("Nama file remote tidak valid.");
-            }
-
-            var remoteFilePath = CombineRemotePath(remoteDirectory, safeFileName);
-            var localFilePath = Path.Combine(localDirectory, safeFileName);
-
-            if (File.Exists(localFilePath) && !rule.OverwriteExisting)
-            {
-                return TransferResult.Skipped(
-                    "File lokal sudah ada dan opsi overwrite nonaktif.",
+            await DownloadWithSftpAsync(
+                    vps,
                     remoteFilePath,
-                    localFilePath);
-            }
+                    tempFilePath,
+                    safeFileName,
+                    file.Length,
+                    rule,
+                    progress,
+                    cancellationToken)
+                .ConfigureAwait(false);
 
-            var tempFilePath = localFilePath + ".part";
-            try
-            {
-                if (File.Exists(tempFilePath))
-                {
-                    File.Delete(tempFilePath);
-                }
+            var length = new FileInfo(tempFilePath).Length;
+            File.Move(tempFilePath, localFilePath, true);
 
-                await DownloadWithScpAsync(vps, remoteFilePath, tempFilePath, cancellationToken)
-                    .ConfigureAwait(false);
-
-                var length = new FileInfo(tempFilePath).Length;
-                File.Move(tempFilePath, localFilePath, true);
-
-                return new TransferResult(
-                    TransferStatus.Success,
-                    $"Berhasil mengunduh {safeFileName}.",
-                    remoteFilePath,
-                    localFilePath,
-                    length);
-            }
-            catch (OperationCanceledException)
-            {
-                TryDeleteFile(tempFilePath);
-                throw;
-            }
-            catch (Exception ex)
-            {
-                TryDeleteFile(tempFilePath);
-                return new TransferResult(
-                    TransferStatus.Failed,
-                    FormatError("Unduhan gagal", ex, vps),
-                    remoteFilePath,
-                    localFilePath,
-                    0);
-            }
+            return new TransferResult(
+                TransferStatus.Success,
+                $"Berhasil mengunduh {safeFileName}.",
+                remoteFilePath,
+                localFilePath,
+                length);
         }
         catch (OperationCanceledException)
         {
+            TryDeleteFile(tempFilePath);
             throw;
         }
         catch (Exception ex)
         {
+            TryDeleteFile(tempFilePath);
             return new TransferResult(
                 TransferStatus.Failed,
                 FormatError("Unduhan gagal", ex, vps),
-                remoteDirectory,
-                localDirectory,
+                remoteFilePath,
+                localFilePath,
                 0);
         }
     }
 
-    private static async Task DownloadWithScpAsync(
+    private static async Task DownloadWithSftpAsync(
         VpsProfile vps,
         string remoteFilePath,
         string tempFilePath,
+        string fileName,
+        long totalBytes,
+        DownloadRuleConfig rule,
+        IProgress<TransferProgressInfo>? progress,
         CancellationToken cancellationToken)
     {
-        using var client = new ScpClient(CreateConnectionInfo(vps), RemotePathTransformation.ShellQuote)
+        using var client = new SftpClient(CreateConnectionInfo(vps))
         {
             OperationTimeout = TimeSpan.FromMinutes(30)
         };
+
         await client.ConnectAsync(cancellationToken).ConfigureAwait(false);
+
+        long lastReportTicks = 0;
+        var downloadProgress = new CallbackProgress<DownloadFileProgressReport>(report =>
+        {
+            var downloaded = (long)report.TotalBytesDownloaded;
+            var now = Environment.TickCount64;
+            var sinceLastReport = now - Interlocked.Read(ref lastReportTicks);
+            var isComplete = totalBytes > 0 && downloaded >= totalBytes;
+            if (!isComplete && sinceLastReport < ProgressReportIntervalMs)
+            {
+                return;
+            }
+
+            Interlocked.Exchange(ref lastReportTicks, now);
+            progress?.Report(new TransferProgressInfo(
+                rule.Id,
+                vps.Name,
+                rule.RuleName,
+                fileName,
+                downloaded,
+                totalBytes));
+        });
 
         await using var fileStream = new FileStream(
             tempFilePath,
@@ -168,21 +247,12 @@ public sealed class ScpTransferService : IScpTransferService
             CopyBufferSize,
             useAsync: true);
 
-        using var cancellationRegistration = cancellationToken.Register(() =>
-        {
-            try
-            {
-                client.Dispose();
-            }
-            catch (Exception)
-            {
-                // Cancellation is best effort.
-            }
-        });
-
+        // SFTP downloads support a cancellation token natively, so cancelling does
+        // not leave the transfer thread blocked on a pending network read.
         try
         {
-            await Task.Run(() => client.Download(remoteFilePath, fileStream), CancellationToken.None)
+            await client
+                .DownloadFileAsync(remoteFilePath, fileStream, downloadProgress, cancellationToken)
                 .ConfigureAwait(false);
         }
         catch (Exception) when (cancellationToken.IsCancellationRequested)
@@ -191,45 +261,18 @@ public sealed class ScpTransferService : IScpTransferService
         }
 
         await fileStream.FlushAsync(cancellationToken).ConfigureAwait(false);
-    }
 
-    private static async Task<string?> ResolveRemoteFileNameAsync(
-        VpsProfile vps,
-        string remoteDirectory,
-        string expandedPattern,
-        CancellationToken cancellationToken)
-    {
-        using var client = new SftpClient(CreateConnectionInfo(vps));
-        await client.ConnectAsync(cancellationToken).ConfigureAwait(false);
-
-        if (!RemoteFileMatcher.ContainsWildcard(expandedPattern))
+        if (progress is not null && totalBytes > 0)
         {
-            try
-            {
-                await client.GetAttributesAsync(
-                    CombineRemotePath(remoteDirectory, expandedPattern),
-                    cancellationToken).ConfigureAwait(false);
-                return expandedPattern;
-            }
-            catch (SftpPathNotFoundException)
-            {
-                return null;
-            }
+            // Always close with 100% even if the final callback was throttled.
+            progress.Report(new TransferProgressInfo(
+                rule.Id,
+                vps.Name,
+                rule.RuleName,
+                fileName,
+                totalBytes,
+                totalBytes));
         }
-
-        var entries = new List<RemoteFileEntry>();
-        await foreach (var file in client.ListDirectoryAsync(remoteDirectory, cancellationToken)
-                           .ConfigureAwait(false))
-        {
-            if (!file.IsRegularFile || file.Name is "." or "..")
-            {
-                continue;
-            }
-
-            entries.Add(new RemoteFileEntry(file.Name, file.LastWriteTimeUtc, file.Length));
-        }
-
-        return RemoteFileMatcher.FindBestMatch(expandedPattern, entries)?.Name;
     }
 
     private static ConnectionInfo CreateConnectionInfo(VpsProfile vps)
@@ -366,5 +409,10 @@ public sealed class ScpTransferService : IScpTransferService
         {
             // Leftover .part files can be cleaned up manually.
         }
+    }
+
+    private sealed class CallbackProgress<T>(Action<T> callback) : IProgress<T>
+    {
+        public void Report(T value) => callback(value);
     }
 }

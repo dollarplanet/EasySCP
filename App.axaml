@@ -4,6 +4,19 @@
              RequestedThemeVariant="Default">
     <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
 
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="BottomPanelBackground" Color="#EFEFEF" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="BottomPanelBackground" Color="#242424" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
     <Application.Styles>
         <Fluent2Theme />
 
@@ -41,6 +54,12 @@
         <Style Selector="Border.panel">
             <Setter Property="Background" Value="#0A808080" />
             <Setter Property="BorderBrush" Value="#22808080" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+        </Style>
+        <Style Selector="Border.bottom-panel">
+            <Setter Property="Background" Value="{DynamicResource BottomPanelBackground}" />
+            <Setter Property="BorderBrush" Value="#33808080" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="10" />
         </Style>
@@ -83,6 +102,36 @@
         <Style Selector="TextBlock.status.running">
             <Setter Property="Foreground" Value="#2F6FED" />
             <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="TextBlock.status.cancelled">
+            <Setter Property="Foreground" Value="#808080" />
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="TextBlock.status.queued">
+            <Setter Property="Foreground" Value="#808080" />
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+
+        <Style Selector="ProgressBar.transfer">
+            <Setter Property="Height" Value="6" />
+            <Setter Property="MinHeight" Value="6" />
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="Foreground" Value="#2F6FED" />
+        </Style>
+        <Style Selector="ProgressBar.transfer.success">
+            <Setter Property="Foreground" Value="#1E8E3E" />
+        </Style>
+        <Style Selector="ProgressBar.transfer.failed">
+            <Setter Property="Foreground" Value="#D13438" />
+        </Style>
+        <Style Selector="ProgressBar.transfer.skipped">
+            <Setter Property="Foreground" Value="#B26A00" />
+        </Style>
+        <Style Selector="ProgressBar.transfer.cancelled">
+            <Setter Property="Foreground" Value="#808080" />
+        </Style>
+        <Style Selector="ProgressBar.transfer.queued">
+            <Setter Property="Foreground" Value="#9E9E9E" />
         </Style>
 
         <Style Selector="Ellipse.status-dot">

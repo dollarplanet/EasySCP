@@ -57,13 +57,20 @@ public static class RemoteFileMatcher
         return regex.IsMatch(fileName);
     }
 
-    public static RemoteFileEntry? FindBestMatch(string pattern, IEnumerable<RemoteFileEntry> files)
+    public static IReadOnlyList<RemoteFileEntry> FindMatches(
+        string pattern,
+        IEnumerable<RemoteFileEntry> files)
     {
         return files
             .Where(file => Matches(pattern, file.Name))
             .OrderByDescending(file => file.LastWriteTimeUtc)
             .ThenBy(file => file.Name, StringComparer.Ordinal)
-            .FirstOrDefault();
+            .ToList();
+    }
+
+    public static RemoteFileEntry? FindBestMatch(string pattern, IEnumerable<RemoteFileEntry> files)
+    {
+        return FindMatches(pattern, files).FirstOrDefault();
     }
 
     private static string GlobToRegex(string glob)

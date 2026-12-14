@@ -6,6 +6,25 @@ public sealed record ScheduledRuleEntry(VpsProfile Vps, DownloadRuleConfig Rule)
 
 public sealed record RuleStatusChangedEventArgs(string RuleId, string VpsId, string? Status);
 
+public enum TransferProgressPhase
+{
+    Queued,
+    Started,
+    Progress,
+    Finished
+}
+
+public sealed record TransferProgressEventArgs(
+    string TransferId,
+    TransferProgressPhase Phase,
+    string VpsName,
+    string RuleName,
+    string FileName,
+    long BytesTransferred,
+    long TotalBytes,
+    string Status,
+    string Message);
+
 public sealed class DownloadCoordinator : IDisposable
 {
     private readonly IConfigStore _configStore;
@@ -13,7 +32,11 @@ public sealed class DownloadCoordinator : IDisposable
     private readonly object _settingsLock = new();
     private readonly SemaphoreSlim _persistLock = new(1, 1);
     private readonly Dictionary<string, SemaphoreSlim> _ruleLocks = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, SemaphoreSlim> _vpsLocks = new(StringComparer.Ordinal);
     private readonly HashSet<string> _runningRuleIds = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, CancellationTokenSource> _fileCancellations = new(StringComparer.Ordinal);
+    private int _activeTransferCount;
+    private TaskCompletionSource _idleTransfers = CreateCompletedIdleSource();
 
     public DownloadCoordinator(
         IConfigStore configStore,
@@ -30,6 +53,8 @@ public sealed class DownloadCoordinator : IDisposable
     public event EventHandler<TransferLogRecord>? LogAdded;
 
     public event EventHandler<RuleStatusChangedEventArgs>? RuleStatusChanged;
+
+    public event EventHandler<TransferProgressEventArgs>? TransferProgressChanged;
 
     public event EventHandler<string>? PersistenceError;
 
@@ -101,6 +126,9 @@ public sealed class DownloadCoordinator : IDisposable
             return null;
         }
 
+        using var ruleCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var runToken = ruleCancellation.Token;
+
         DownloadRuleConfig? activeRule;
         string? previousStatus;
         lock (_settingsLock)
@@ -108,47 +136,274 @@ public sealed class DownloadCoordinator : IDisposable
             activeRule = Settings.DownloadRules.FirstOrDefault(candidate => candidate.Id == rule.Id) ?? rule;
             previousStatus = activeRule.LastStatus;
             _runningRuleIds.Add(rule.Id);
+            if (_activeTransferCount == 0)
+            {
+                _idleTransfers = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            }
+
+            _activeTransferCount++;
             activeRule.LastStatus = TransferStatus.Running;
         }
 
-        RaiseRuleStatusChanged(rule);
+        RaiseRuleStatusChanged(activeRule);
+
+        var batchTransferIds = new List<string>();
+        var finishedTransferIds = new HashSet<string>(StringComparer.Ordinal);
+        var results = new List<TransferResult>();
 
         try
         {
-            var result = await _transferService
-                .DownloadRuleAsync(vps, activeRule, cancellationToken)
+            var listing = await _transferService
+                .ListMatchingFilesAsync(vps, activeRule, runToken)
                 .ConfigureAwait(false);
 
-            var log = new TransferLogRecord
+            if (!listing.Success)
             {
-                Timestamp = DateTimeOffset.Now,
-                VpsName = vps.Name,
-                RuleName = activeRule.RuleName,
-                RemoteFilePath = result.RemoteFilePath,
-                LocalFilePath = result.LocalFilePath,
-                FileSizeBytes = result.FileSizeBytes,
-                Success = result.Success,
-                Status = result.Status,
-                Message = result.Message
-            };
+                return await CompleteWithoutFilesAsync(
+                        vps,
+                        activeRule,
+                        TransferResult.Failed(listing.Message),
+                        cancellationToken)
+                    .ConfigureAwait(false);
+            }
+
+            if (listing.Files.Count == 0)
+            {
+                return await CompleteWithoutFilesAsync(
+                        vps,
+                        activeRule,
+                        TransferResult.Skipped(
+                            $"Tidak ada file yang cocok dengan pola '{activeRule.FileNamePattern}' di {activeRule.RemoteDirectory}."),
+                        cancellationToken)
+                    .ConfigureAwait(false);
+            }
+
+            // Queue every match up front so the Progress tab shows the whole batch.
+            // Events are raised in reverse download order because the view inserts
+            // each new row at the top.
+            for (var index = listing.Files.Count - 1; index >= 0; index--)
+            {
+                var file = listing.Files[index];
+                var transferId = BuildFileTransferId(activeRule.Id, file.FileName);
+                batchTransferIds.Add(transferId);
+
+                var fileCancellation = CancellationTokenSource.CreateLinkedTokenSource(runToken);
+                lock (_settingsLock)
+                {
+                    _fileCancellations[transferId] = fileCancellation;
+                }
+
+                RaiseTransferProgress(
+                    transferId,
+                    TransferProgressPhase.Queued,
+                    vps,
+                    activeRule,
+                    file.FileName,
+                    0,
+                    file.Length,
+                    TransferStatus.Queued,
+                    string.Empty);
+            }
+
+            // A VPS may only transfer one file at a time. Rules on different VPS
+            // profiles use different locks and therefore download in parallel.
+            var vpsLock = GetVpsLock(vps.Id);
+
+            foreach (var file in listing.Files)
+            {
+                var transferId = BuildFileTransferId(activeRule.Id, file.FileName);
+                CancellationTokenSource? fileCancellation;
+                lock (_settingsLock)
+                {
+                    _fileCancellations.TryGetValue(transferId, out fileCancellation);
+                }
+
+                if (fileCancellation is null)
+                {
+                    continue;
+                }
+
+                var fileToken = fileCancellation.Token;
+                var lockTaken = false;
+                TransferResult result;
+
+                try
+                {
+                    await vpsLock.WaitAsync(fileToken).ConfigureAwait(false);
+                    lockTaken = true;
+                    fileToken.ThrowIfCancellationRequested();
+
+                    RaiseTransferProgress(
+                        transferId,
+                        TransferProgressPhase.Started,
+                        vps,
+                        activeRule,
+                        file.FileName,
+                        0,
+                        file.Length,
+                        TransferStatus.Running,
+                        string.Empty);
+
+                    var progress = new CallbackProgress<TransferProgressInfo>(info =>
+                        RaiseTransferProgress(
+                            transferId,
+                            TransferProgressPhase.Progress,
+                            vps,
+                            activeRule,
+                            info.FileName,
+                            info.BytesTransferred,
+                            info.TotalBytes,
+                            TransferStatus.Running,
+                            string.Empty));
+
+                    result = await _transferService
+                        .DownloadFileAsync(vps, activeRule, file, progress, fileToken)
+                        .ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) when (runToken.IsCancellationRequested)
+                {
+                    MarkFileFinished(transferId, finishedTransferIds);
+                    RaiseTransferProgress(
+                        transferId,
+                        TransferProgressPhase.Finished,
+                        vps,
+                        activeRule,
+                        file.FileName,
+                        0,
+                        file.Length,
+                        TransferStatus.Cancelled,
+                        "Transfer dibatalkan.");
+                    throw;
+                }
+                catch (OperationCanceledException)
+                {
+                    // The user cancelled this file from the Progress tab; keep
+                    // downloading the rest of the queue.
+                    MarkFileFinished(transferId, finishedTransferIds);
+                    RaiseTransferProgress(
+                        transferId,
+                        TransferProgressPhase.Finished,
+                        vps,
+                        activeRule,
+                        file.FileName,
+                        0,
+                        file.Length,
+                        TransferStatus.Cancelled,
+                        "Transfer dibatalkan.");
+                    continue;
+                }
+                catch (Exception ex)
+                {
+                    var message = SecretRedactor.Redact(
+                        $"Kesalahan tak terduga: {ex.Message}",
+                        vps.Password,
+                        vps.KeyPassphrase);
+                    result = new TransferResult(
+                        TransferStatus.Failed,
+                        message,
+                        file.FileName,
+                        string.Empty,
+                        0);
+                }
+                finally
+                {
+                    if (lockTaken)
+                    {
+                        vpsLock.Release();
+                    }
+
+                    RemoveFileCancellation(transferId);
+                }
+
+                results.Add(result);
+
+                var log = new TransferLogRecord
+                {
+                    Timestamp = DateTimeOffset.Now,
+                    VpsName = vps.Name,
+                    RuleName = activeRule.RuleName,
+                    RemoteFilePath = result.RemoteFilePath,
+                    LocalFilePath = result.LocalFilePath,
+                    FileSizeBytes = result.FileSizeBytes,
+                    Success = result.Success,
+                    Status = result.Status,
+                    Message = result.Message
+                };
+
+                lock (_settingsLock)
+                {
+                    activeRule = Settings.DownloadRules.FirstOrDefault(candidate => candidate.Id == rule.Id)
+                                 ?? activeRule;
+                    Settings.Logs.Insert(0, log);
+                    TrimLogsLocked();
+                }
+
+                MarkFileFinished(transferId, finishedTransferIds);
+                RaiseTransferProgress(
+                    transferId,
+                    TransferProgressPhase.Finished,
+                    vps,
+                    activeRule,
+                    string.IsNullOrWhiteSpace(result.LocalFilePath)
+                        ? file.FileName
+                        : GetFileName(result.LocalFilePath),
+                    result.FileSizeBytes,
+                    file.Length,
+                    result.Status,
+                    result.Message);
+                LogAdded?.Invoke(this, log);
+            }
+
+            var cancelledCount = listing.Files.Count - results.Count;
+            var finalStatus = DetermineFinalStatus(results, previousStatus);
+            var aggregate = CreateAggregateLog(
+                vps,
+                activeRule,
+                finalStatus,
+                results,
+                cancelledCount);
 
             lock (_settingsLock)
             {
-                activeRule = Settings.DownloadRules.FirstOrDefault(candidate => candidate.Id == rule.Id) ?? activeRule;
-                activeRule.LastRunAt = log.Timestamp;
-                activeRule.LastStatus = result.Status;
-
-                Settings.Logs.Insert(0, log);
-                TrimLogsLocked();
+                activeRule = Settings.DownloadRules.FirstOrDefault(candidate => candidate.Id == rule.Id)
+                             ?? activeRule;
+                if (results.Count > 0)
+                {
+                    activeRule.LastRunAt = aggregate.Timestamp;
+                    activeRule.LastStatus = finalStatus;
+                }
+                else
+                {
+                    activeRule.LastStatus = previousStatus;
+                }
             }
 
             RaiseRuleStatusChanged(activeRule);
-            LogAdded?.Invoke(this, log);
             await SaveAsync(cancellationToken).ConfigureAwait(false);
-            return log;
+            return aggregate;
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (runToken.IsCancellationRequested)
         {
+            // Files that never got their turn are reported as cancelled too.
+            foreach (var transferId in batchTransferIds)
+            {
+                if (!finishedTransferIds.Add(transferId))
+                {
+                    continue;
+                }
+
+                RaiseTransferProgress(
+                    transferId,
+                    TransferProgressPhase.Finished,
+                    vps,
+                    activeRule,
+                    string.Empty,
+                    0,
+                    0,
+                    TransferStatus.Cancelled,
+                    "Transfer dibatalkan.");
+            }
+
             lock (_settingsLock)
             {
                 activeRule.LastStatus = previousStatus;
@@ -176,26 +431,109 @@ public sealed class DownloadCoordinator : IDisposable
 
             lock (_settingsLock)
             {
-                activeRule = Settings.DownloadRules.FirstOrDefault(candidate => candidate.Id == rule.Id) ?? activeRule;
+                activeRule = Settings.DownloadRules.FirstOrDefault(candidate => candidate.Id == rule.Id)
+                             ?? activeRule;
                 activeRule.LastRunAt = log.Timestamp;
                 activeRule.LastStatus = TransferStatus.Failed;
                 Settings.Logs.Insert(0, log);
                 TrimLogsLocked();
             }
 
+            foreach (var transferId in batchTransferIds)
+            {
+                if (!finishedTransferIds.Add(transferId))
+                {
+                    continue;
+                }
+
+                RaiseTransferProgress(
+                    transferId,
+                    TransferProgressPhase.Finished,
+                    vps,
+                    activeRule,
+                    string.Empty,
+                    0,
+                    0,
+                    TransferStatus.Cancelled,
+                    "Transfer dihentikan.");
+            }
+
             RaiseRuleStatusChanged(activeRule);
+            RaiseTransferProgress(
+                activeRule.Id,
+                TransferProgressPhase.Finished,
+                vps,
+                activeRule,
+                string.Empty,
+                0,
+                0,
+                TransferStatus.Failed,
+                message);
             LogAdded?.Invoke(this, log);
             await SaveAsync(cancellationToken).ConfigureAwait(false);
             return log;
         }
         finally
         {
+            foreach (var transferId in batchTransferIds)
+            {
+                RemoveFileCancellation(transferId);
+            }
+
             lock (_settingsLock)
             {
                 _runningRuleIds.Remove(rule.Id);
+                _activeTransferCount = Math.Max(0, _activeTransferCount - 1);
+                if (_activeTransferCount == 0)
+                {
+                    _idleTransfers.TrySetResult();
+                }
             }
 
             ruleLock.Release();
+        }
+    }
+
+    /// <summary>
+    /// Waits until every in-flight transfer has unwound (success, failure or
+    /// cancellation) so shutdown can persist a consistent status.
+    /// </summary>
+    public async Task<bool> WaitForIdleAsync(TimeSpan timeout)
+    {
+        Task idleTask;
+        lock (_settingsLock)
+        {
+            if (_activeTransferCount == 0)
+            {
+                return true;
+            }
+
+            idleTask = _idleTransfers.Task;
+        }
+
+        var completed = await Task.WhenAny(idleTask, Task.Delay(timeout)).ConfigureAwait(false);
+        return ReferenceEquals(completed, idleTask);
+    }
+
+    public bool CancelTransfer(string transferId)
+    {
+        CancellationTokenSource? cancellation;
+        lock (_settingsLock)
+        {
+            if (!_fileCancellations.TryGetValue(transferId, out cancellation))
+            {
+                return false;
+            }
+        }
+
+        try
+        {
+            cancellation.Cancel();
+            return true;
+        }
+        catch (ObjectDisposedException)
+        {
+            return false;
         }
     }
 
@@ -208,10 +546,17 @@ public sealed class DownloadCoordinator : IDisposable
         foreach (var rule in rules.ToList())
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var log = await RunRuleAsync(vps, rule, cancellationToken).ConfigureAwait(false);
-            if (log is not null)
+            try
             {
-                logs.Add(log);
+                var log = await RunRuleAsync(vps, rule, cancellationToken).ConfigureAwait(false);
+                if (log is not null)
+                {
+                    logs.Add(log);
+                }
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                // A single transfer was cancelled from the UI; keep the queue going.
             }
         }
 
@@ -312,8 +657,178 @@ public sealed class DownloadCoordinator : IDisposable
             ruleLock.Dispose();
         }
 
+        foreach (var vpsLock in _vpsLocks.Values)
+        {
+            vpsLock.Dispose();
+        }
+
+        foreach (var cancellation in _fileCancellations.Values)
+        {
+            cancellation.Dispose();
+        }
+
         _ruleLocks.Clear();
+        _vpsLocks.Clear();
+        _fileCancellations.Clear();
     }
+
+    private async Task<TransferLogRecord> CompleteWithoutFilesAsync(
+        VpsProfile vps,
+        DownloadRuleConfig activeRule,
+        TransferResult result,
+        CancellationToken cancellationToken)
+    {
+        RaiseTransferProgress(
+            activeRule.Id,
+            TransferProgressPhase.Started,
+            vps,
+            activeRule,
+            string.Empty,
+            0,
+            0,
+            TransferStatus.Running,
+            string.Empty);
+        RaiseTransferProgress(
+            activeRule.Id,
+            TransferProgressPhase.Finished,
+            vps,
+            activeRule,
+            string.Empty,
+            0,
+            0,
+            result.Status,
+            result.Message);
+
+        var log = new TransferLogRecord
+        {
+            Timestamp = DateTimeOffset.Now,
+            VpsName = vps.Name,
+            RuleName = activeRule.RuleName,
+            RemoteFilePath = result.RemoteFilePath,
+            LocalFilePath = result.LocalFilePath,
+            FileSizeBytes = result.FileSizeBytes,
+            Success = result.Success,
+            Status = result.Status,
+            Message = result.Message
+        };
+
+        lock (_settingsLock)
+        {
+            activeRule = Settings.DownloadRules.FirstOrDefault(candidate => candidate.Id == activeRule.Id)
+                         ?? activeRule;
+            activeRule.LastRunAt = log.Timestamp;
+            activeRule.LastStatus = result.Status;
+            Settings.Logs.Insert(0, log);
+            TrimLogsLocked();
+        }
+
+        RaiseRuleStatusChanged(activeRule);
+        LogAdded?.Invoke(this, log);
+        await SaveAsync(cancellationToken).ConfigureAwait(false);
+        return log;
+    }
+
+    private static string DetermineFinalStatus(
+        IReadOnlyList<TransferResult> results,
+        string? previousStatus)
+    {
+        if (results.Count == 0)
+        {
+            return previousStatus ?? TransferStatus.Cancelled;
+        }
+
+        if (results.Any(result => result.Status == TransferStatus.Failed))
+        {
+            return TransferStatus.Failed;
+        }
+
+        if (results.Any(result => result.Status == TransferStatus.Success))
+        {
+            return TransferStatus.Success;
+        }
+
+        return TransferStatus.Skipped;
+    }
+
+    private static TransferLogRecord CreateAggregateLog(
+        VpsProfile vps,
+        DownloadRuleConfig rule,
+        string status,
+        IReadOnlyList<TransferResult> results,
+        int cancelledCount)
+    {
+        var success = results.Count(result => result.Status == TransferStatus.Success);
+        var skipped = results.Count(result => result.Status == TransferStatus.Skipped);
+        var failed = results.Count(result => result.Status == TransferStatus.Failed);
+
+        var summary =
+            $"{results.Count + cancelledCount} file: {success} sukses, {skipped} dilewati, {failed} gagal";
+        if (cancelledCount > 0)
+        {
+            summary += $", {cancelledCount} dibatalkan";
+        }
+
+        summary += ".";
+
+        var firstFailure = results.FirstOrDefault(result => result.Status == TransferStatus.Failed);
+        if (firstFailure is not null && !string.IsNullOrWhiteSpace(firstFailure.Message))
+        {
+            summary += $" {firstFailure.Message}";
+        }
+
+        var firstResult = results.FirstOrDefault();
+        return new TransferLogRecord
+        {
+            Timestamp = DateTimeOffset.Now,
+            VpsName = vps.Name,
+            RuleName = rule.RuleName,
+            RemoteFilePath = firstResult?.RemoteFilePath ?? string.Empty,
+            LocalFilePath = firstResult?.LocalFilePath ?? string.Empty,
+            FileSizeBytes = results.Sum(result => result.FileSizeBytes),
+            Success = status == TransferStatus.Success,
+            Status = status,
+            Message = summary
+        };
+    }
+
+    private SemaphoreSlim GetVpsLock(string vpsId)
+    {
+        lock (_settingsLock)
+        {
+            if (!_vpsLocks.TryGetValue(vpsId, out var vpsLock))
+            {
+                vpsLock = new SemaphoreSlim(1, 1);
+                _vpsLocks[vpsId] = vpsLock;
+            }
+
+            return vpsLock;
+        }
+    }
+
+    private void RemoveFileCancellation(string transferId)
+    {
+        CancellationTokenSource? cancellation = null;
+        lock (_settingsLock)
+        {
+            if (_fileCancellations.Remove(transferId, out var removed))
+            {
+                cancellation = removed;
+            }
+        }
+
+        cancellation?.Dispose();
+    }
+
+    private static void MarkFileFinished(string transferId, HashSet<string> finishedTransferIds)
+    {
+        lock (finishedTransferIds)
+        {
+            finishedTransferIds.Add(transferId);
+        }
+    }
+
+    private static string BuildFileTransferId(string ruleId, string fileName) =>
+        $"{ruleId}|{fileName}";
 
     private AppSettings SnapshotSettings()
     {
@@ -325,7 +840,12 @@ public sealed class DownloadCoordinator : IDisposable
                 SchedulerTickSeconds = Settings.SchedulerTickSeconds,
                 MaxLogEntries = Settings.MaxLogEntries,
                 VpsProfiles = Settings.VpsProfiles.Select(profile => profile.Clone()).ToList(),
-                DownloadRules = Settings.DownloadRules.Select(rule => rule.Clone()).ToList(),
+                DownloadRules = Settings.DownloadRules.Select(rule =>
+                {
+                    var clone = rule.Clone();
+                    clone.ClearTransientStatus();
+                    return clone;
+                }).ToList(),
                 Logs = Settings.Logs.ToList()
             };
         }
@@ -334,6 +854,44 @@ public sealed class DownloadCoordinator : IDisposable
     private void RaiseRuleStatusChanged(DownloadRuleConfig rule)
     {
         RuleStatusChanged?.Invoke(this, new RuleStatusChangedEventArgs(rule.Id, rule.VpsId, rule.LastStatus));
+    }
+
+    private void RaiseTransferProgress(
+        string transferId,
+        TransferProgressPhase phase,
+        VpsProfile vps,
+        DownloadRuleConfig rule,
+        string fileName,
+        long bytesTransferred,
+        long totalBytes,
+        string status,
+        string message)
+    {
+        TransferProgressChanged?.Invoke(this, new TransferProgressEventArgs(
+            transferId,
+            phase,
+            vps.Name,
+            rule.RuleName,
+            fileName,
+            bytesTransferred,
+            totalBytes,
+            status,
+            message));
+    }
+
+    private static string GetFileName(string path) =>
+        string.IsNullOrWhiteSpace(path) ? string.Empty : Path.GetFileName(path);
+
+    private sealed class CallbackProgress<T>(Action<T> callback) : IProgress<T>
+    {
+        public void Report(T value) => callback(value);
+    }
+
+    private static TaskCompletionSource CreateCompletedIdleSource()
+    {
+        var source = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        source.SetResult();
+        return source;
     }
 
     private void TrimLogsLocked()
