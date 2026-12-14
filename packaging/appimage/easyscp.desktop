@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=EasySCP
+Comment=Secure copy client with scheduling and transfer logs
+Exec=EasySCP
+Icon=easyscp
+Terminal=false
+Categories=Network;FileTransfer;
+StartupWMClass=EasySCP

@@ -42,7 +42,8 @@ publish/
 
 # Visual Studio / Rider / VS Code
 .vs/
-.vscode/
+.vscode/*
+!.vscode/tasks.json
 .idea/
 *.user
 *.suo
@@ -111,6 +112,9 @@ desktop.ini
 *.cache
 *.opendb
 *.VC.db
+
+# Local build tools downloaded on demand (e.g. appimagetool)
+.tools/
 
 # Local environment / secrets
 .env
