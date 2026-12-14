@@ -1,0 +1,142 @@
+# =========================
+# .NET / Avalonia UI
+# =========================
+
+# Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+artifacts/
+build/
+!build/
+publish/
+*.dll
+*.exe
+*.pdb
+*.mdb
+*.ilk
+*.meta
+*.obj
+*.iobj
+*.ipdb
+*.pgc
+*.pgd
+*.rsp
+*.sbr
+*.tlb
+*.tli
+*.tlh
+*.tmp
+*.tmp_proj
+*.log
+*.vspscc
+*.vssscc
+*.svclog
+*.scc
+
+# Visual Studio / Rider / VS Code
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.userprefs
+*.DotSettings.user
+_ReSharper*/
+*.[Rr]e[Ss]harper
+*.received.*
+
+# Test results & coverage
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+*.trx
+*.coverage
+*.coveragexml
+coverage*.json
+coverage*.xml
+coverage*.info
+TestResults/
+
+# MSBuild / NuGet
+*.nuget.props
+*.nuget.targets
+project.lock.json
+project.fragment.lock.json
+packages/
+!packages/build/
+*.nupkg
+*.snupkg
+.nuget/
+nuget.exe
+
+# Entity Framework migrations (uncomment if not wanted in VCS)
+# Migrations/
+
+# Avalonia specific
+*.axaml.g.cs
+*.axaml.cs~
+*.axamllint
+Avalonia.*.log
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# Crash dumps / profiler
+*.dmp
+*.mdmp
+*.stackdump
+*.trace
+*.etl
+*.vsp
+*.vspx
+*.psess
+*.ncb
+*.opensdf
+*.sdf
+*.cache
+*.opendb
+*.VC.db
+
+# Local environment / secrets
+.env
+.env.*
+!.env.example
+*.pfx
+*.snk
+secrets.json
+appsettings.*.local.json
+appsettings.local.json
+
+# Publishing profiles
+*.pubxml
+*.publishproj
+publishsettings
+
+# Node (optional, for Avalonia tooling / web assets)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Temporary files
+*.swp
+*~
+*.bak
+*.orig
+*.rej
