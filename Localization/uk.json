@@ -26,6 +26,8 @@
   "Theme_Light": "Світла",
   "Theme_Dark": "Темна",
   "Theme_Hacker": "Хакерська",
+  "Fullscreen_EnterTooltip": "Увійти в повноекранний режим (F11)",
+  "Fullscreen_ExitTooltip": "Вийти з повноекранного режиму (F11)",
   "Main_Subtitle": "Завантажуйте файли з багатьох хмарних VPS через SSH/SCP за автоматичним розкладом, поки програма відкрита.",
   "Main_ViewAllLogs": "Переглянути всі журнали",
   "Main_VpsProfiles": "Профілі VPS",

@@ -26,6 +26,8 @@
   "Theme_Light": "สว่าง",
   "Theme_Dark": "มืด",
   "Theme_Hacker": "แฮ็กเกอร์",
+  "Fullscreen_EnterTooltip": "เข้าสู่โหมดเต็มหน้าจอ (F11)",
+  "Fullscreen_ExitTooltip": "ออกจากโหมดเต็มหน้าจอ (F11)",
   "Main_Subtitle": "ดาวน์โหลดไฟล์จาก Cloud VPS หลายเครื่องผ่าน SSH/SCP ตามกำหนดเวลาอัตโนมัติขณะเปิดแอป",
   "Main_ViewAllLogs": "ดูบันทึกทั้งหมด",
   "Main_VpsProfiles": "โปรไฟล์ VPS",

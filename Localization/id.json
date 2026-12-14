@@ -26,6 +26,8 @@
   "Theme_Light": "Terang",
   "Theme_Dark": "Gelap",
   "Theme_Hacker": "Hacker",
+  "Fullscreen_EnterTooltip": "Masuk layar penuh (F11)",
+  "Fullscreen_ExitTooltip": "Keluar dari layar penuh (F11)",
   "Main_Subtitle": "Unduh file dari banyak Cloud VPS melalui SSH/SCP dengan jadwal otomatis selama aplikasi terbuka.",
   "Main_ViewAllLogs": "Lihat Semua Log",
   "Main_VpsProfiles": "Profil VPS",

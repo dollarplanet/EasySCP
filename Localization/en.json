@@ -26,6 +26,8 @@
   "Theme_Light": "Light",
   "Theme_Dark": "Dark",
   "Theme_Hacker": "Hacker",
+  "Fullscreen_EnterTooltip": "Enter fullscreen (F11)",
+  "Fullscreen_ExitTooltip": "Exit fullscreen (F11)",
   "Main_Subtitle": "Download files from many Cloud VPS servers over SSH/SCP with automatic schedules while the app is open.",
   "Main_ViewAllLogs": "View All Logs",
   "Main_VpsProfiles": "VPS Profiles",

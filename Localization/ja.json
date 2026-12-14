@@ -26,6 +26,8 @@
   "Theme_Light": "ライト",
   "Theme_Dark": "ダーク",
   "Theme_Hacker": "ハッカー",
+  "Fullscreen_EnterTooltip": "全画面表示にする (F11)",
+  "Fullscreen_ExitTooltip": "全画面表示を終了 (F11)",
   "Main_Subtitle": "アプリを開いている間、SSH/SCP 経由で複数の Cloud VPS から自動スケジュールでファイルをダウンロードします。",
   "Main_ViewAllLogs": "すべてのログを表示",
   "Main_VpsProfiles": "VPS プロファイル",

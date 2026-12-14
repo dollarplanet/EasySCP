@@ -26,6 +26,8 @@
   "Theme_Light": "浅色",
   "Theme_Dark": "深色",
   "Theme_Hacker": "黑客",
+  "Fullscreen_EnterTooltip": "进入全屏 (F11)",
+  "Fullscreen_ExitTooltip": "退出全屏 (F11)",
   "Main_Subtitle": "在应用打开期间，通过 SSH/SCP 按自动计划从多台云 VPS 下载文件。",
   "Main_ViewAllLogs": "查看全部日志",
   "Main_VpsProfiles": "VPS 配置",

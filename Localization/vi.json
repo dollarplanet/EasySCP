@@ -26,6 +26,8 @@
   "Theme_Light": "Sáng",
   "Theme_Dark": "Tối",
   "Theme_Hacker": "Hacker",
+  "Fullscreen_EnterTooltip": "Vào toàn màn hình (F11)",
+  "Fullscreen_ExitTooltip": "Thoát toàn màn hình (F11)",
   "Main_Subtitle": "Tải tệp từ nhiều Cloud VPS qua SSH/SCP theo lịch tự động trong khi ứng dụng đang mở.",
   "Main_ViewAllLogs": "Xem tất cả nhật ký",
   "Main_VpsProfiles": "Hồ sơ VPS",
