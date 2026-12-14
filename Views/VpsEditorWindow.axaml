@@ -1,0 +1,77 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:EasySCP.ViewModels"
+        mc:Ignorable="d" d:DesignWidth="620" d:DesignHeight="680"
+        x:Class="EasySCP.Views.VpsEditorWindow"
+        x:DataType="vm:VpsEditorViewModel"
+        x:CompileBindings="True"
+        Title="Profil VPS"
+        Width="640" Height="700"
+        MinWidth="560" MinHeight="520"
+        WindowStartupLocation="CenterOwner">
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollViewer Grid.Row="0" Padding="20">
+            <StackPanel Spacing="2">
+                <TextBlock Text="Profil VPS" Classes="h1" />
+                <TextBlock Text="Setiap VPS dapat memakai metode autentikasi dan kredensialnya sendiri."
+                           Classes="muted" TextWrapping="Wrap" Margin="0,0,0,10" />
+
+                <TextBlock Text="Nama VPS" Classes="label" />
+                <TextBox Text="{Binding Name}" PlaceholderText="VPS-Jakarta-01" />
+
+                <Grid ColumnDefinitions="*,140" Margin="0,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Host / IP" Classes="label" />
+                        <TextBox Text="{Binding Host}" PlaceholderText="203.0.113.10" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                        <TextBlock Text="Port SSH" Classes="label" />
+                        <TextBox Text="{Binding PortText}" PlaceholderText="22" />
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="Username SSH" Classes="label" />
+                <TextBox Text="{Binding Username}" PlaceholderText="deploy" />
+
+                <TextBlock Text="Metode Autentikasi" Classes="label" />
+                <ComboBox ItemsSource="{Binding AuthOptions}"
+                          SelectedItem="{Binding SelectedAuth, Mode=TwoWay}"
+                          HorizontalAlignment="Stretch" />
+
+                <StackPanel IsVisible="{Binding IsSshKeyAuth}" Margin="0,4,0,0">
+                    <TextBlock Text="Private Key Path" Classes="label" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Text="{Binding PrivateKeyPath}" PlaceholderText="~/.ssh/id_ed25519" />
+                        <Button Grid.Column="1" Content="Browse..." Click="BrowseKey_Click" Margin="8,0,0,0" />
+                    </Grid>
+
+                    <TextBlock Text="Passphrase Key (opsional)" Classes="label" />
+                    <TextBox Text="{Binding KeyPassphrase}" PasswordChar="*" PlaceholderText="Kosongkan jika key tidak memakai passphrase" />
+                </StackPanel>
+
+                <StackPanel IsVisible="{Binding IsPasswordAuth}" Margin="0,4,0,0">
+                    <TextBlock Text="Password SSH" Classes="label" />
+                    <TextBox Text="{Binding Password}" PasswordChar="*" PlaceholderText="Password user SSH" />
+                </StackPanel>
+
+                <CheckBox Content="VPS aktif" IsChecked="{Binding IsEnabled}" Margin="0,14,0,0" />
+                <TextBlock Text="Kredensial disimpan dalam bentuk terenkripsi (AES-GCM) dan tidak dicetak ke log."
+                           Classes="small muted" TextWrapping="Wrap" Margin="0,6,0,0" />
+
+                <Border Classes="panel" Padding="10" Margin="0,14,0,0" IsVisible="{Binding HasError}">
+                    <TextBlock Text="{Binding ErrorMessage}" Classes="error" TextWrapping="Wrap" />
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="1" Padding="16,12" BorderBrush="#22808080" BorderThickness="0,1,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                <Button Content="Batal" Click="Cancel_Click" />
+                <Button Content="Simpan VPS" Command="{Binding SaveCommand}" Classes="primary" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

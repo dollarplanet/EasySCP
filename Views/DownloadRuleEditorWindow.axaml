@@ -1,0 +1,104 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:EasySCP.ViewModels"
+        mc:Ignorable="d" d:DesignWidth="720" d:DesignHeight="820"
+        x:Class="EasySCP.Views.DownloadRuleEditorWindow"
+        x:DataType="vm:DownloadRuleEditorViewModel"
+        x:CompileBindings="True"
+        Title="Download Rule"
+        Width="740" Height="820"
+        MinWidth="620" MinHeight="600"
+        WindowStartupLocation="CenterOwner">
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollViewer Grid.Row="0" Padding="20">
+            <StackPanel Spacing="2">
+                <TextBlock Text="Download Rule" Classes="h1" />
+                <TextBlock Text="Tentukan file remote yang ingin diunduh dan folder tujuan di komputer lokal."
+                           Classes="muted" TextWrapping="Wrap" Margin="0,0,0,10" />
+
+                <TextBlock Text="Nama Rule" Classes="label" />
+                <TextBox Text="{Binding RuleName}" PlaceholderText="Nginx Access Log" />
+
+                <Grid ColumnDefinitions="*,*" Margin="0,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Direktori Remote" Classes="label" />
+                        <TextBox Text="{Binding RemoteDirectory}" PlaceholderText="/var/log/nginx/" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                        <TextBlock Text="Nama / Pola File" Classes="label" />
+                        <TextBox Text="{Binding FileNamePattern}" PlaceholderText="access_*.log atau export_{yyyy-MM-dd}.tar.gz" />
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="Folder Download Lokal" Classes="label" />
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBox Text="{Binding LocalDownloadDirectory}" PlaceholderText="/home/user/EasySCP/downloads" />
+                    <Button Grid.Column="1" Content="Browse..." Click="BrowseFolder_Click" Margin="8,0,0,0" />
+                </Grid>
+                <TextBlock Text="Placeholder tanggal yang didukung: {yyyy}, {MM}, {dd}, {yyyy-MM-dd}, dan format tanggal .NET lainnya."
+                           Classes="small muted" TextWrapping="Wrap" Margin="0,4,0,0" />
+
+                <StackPanel Orientation="Horizontal" Spacing="20" Margin="0,14,0,0">
+                    <CheckBox Content="Rule aktif" IsChecked="{Binding IsEnabled}" />
+                    <CheckBox Content="Timpa file lokal jika sudah ada" IsChecked="{Binding OverwriteExisting}" />
+                </StackPanel>
+
+                <Border Classes="panel" Padding="14" Margin="0,16,0,0">
+                    <StackPanel Spacing="2">
+                        <CheckBox Content="Aktifkan jadwal otomatis (selama aplikasi terbuka)"
+                                  IsChecked="{Binding IsAutoScheduleEnabled}" FontWeight="SemiBold" />
+
+                        <StackPanel IsVisible="{Binding IsAutoScheduleEnabled}" Margin="0,8,0,0">
+                            <TextBlock Text="Tipe Jadwal" Classes="label" />
+                            <ComboBox ItemsSource="{Binding ScheduleTypes}"
+                                      SelectedItem="{Binding SelectedScheduleType, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch" />
+
+                            <StackPanel IsVisible="{Binding IsIntervalSchedule}" Margin="0,2,0,0">
+                                <TextBlock Text="Interval (menit)" Classes="label" />
+                                <TextBox Text="{Binding IntervalMinutesText}" PlaceholderText="60" Width="180" HorizontalAlignment="Left" />
+                            </StackPanel>
+
+                            <StackPanel IsVisible="{Binding IsDailySchedule}" Margin="0,2,0,0">
+                                <TextBlock Text="Jam Harian (HH:mm)" Classes="label" />
+                                <TextBox Text="{Binding DailyTimeOfDay}" PlaceholderText="01:15" Width="180" HorizontalAlignment="Left" />
+                            </StackPanel>
+
+                            <StackPanel IsVisible="{Binding IsWeeklySchedule}" Margin="0,2,0,0">
+                                <TextBlock Text="Jam (HH:mm)" Classes="label" />
+                                <TextBox Text="{Binding DailyTimeOfDay}" PlaceholderText="01:15" Width="180" HorizontalAlignment="Left" />
+                                <TextBlock Text="Hari" Classes="label" />
+                                <WrapPanel>
+                                    <CheckBox Content="Sen" IsChecked="{Binding Monday}" Margin="0,0,12,0" />
+                                    <CheckBox Content="Sel" IsChecked="{Binding Tuesday}" Margin="0,0,12,0" />
+                                    <CheckBox Content="Rab" IsChecked="{Binding Wednesday}" Margin="0,0,12,0" />
+                                    <CheckBox Content="Kam" IsChecked="{Binding Thursday}" Margin="0,0,12,0" />
+                                    <CheckBox Content="Jum" IsChecked="{Binding Friday}" Margin="0,0,12,0" />
+                                    <CheckBox Content="Sab" IsChecked="{Binding Saturday}" Margin="0,0,12,0" />
+                                    <CheckBox Content="Min" IsChecked="{Binding Sunday}" />
+                                </WrapPanel>
+                            </StackPanel>
+
+                            <CheckBox Content="Catch-up: jalankan sekali jika jadwal terlewat saat aplikasi tertutup"
+                                      IsChecked="{Binding CatchUpWhenAppOpens}" Margin="0,12,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="panel" Padding="10" Margin="0,14,0,0" IsVisible="{Binding HasError}">
+                    <TextBlock Text="{Binding ErrorMessage}" Classes="error" TextWrapping="Wrap" />
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="1" Padding="16,12" BorderBrush="#22808080" BorderThickness="0,1,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                <Button Content="Batal" Click="Cancel_Click" />
+                <Button Content="Simpan Rule" Command="{Binding SaveCommand}" Classes="primary" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

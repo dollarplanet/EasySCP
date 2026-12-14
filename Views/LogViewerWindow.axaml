@@ -1,0 +1,77 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:EasySCP.ViewModels"
+        xmlns:models="using:EasySCP.Models"
+        mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="700"
+        x:Class="EasySCP.Views.LogViewerWindow"
+        x:DataType="vm:LogViewerViewModel"
+        x:CompileBindings="True"
+        Title="Riwayat Log Transfer"
+        Width="1120" Height="720"
+        MinWidth="820" MinHeight="520"
+        WindowStartupLocation="CenterOwner">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Border Grid.Row="0" Padding="18,14" BorderBrush="#22808080" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto">
+                <StackPanel>
+                    <TextBlock Text="Riwayat Log Transfer" Classes="h1" />
+                    <TextBlock Text="{Binding SummaryText}" Classes="small muted" />
+                </StackPanel>
+                <TextBox Grid.Column="1" Text="{Binding SearchText, Mode=TwoWay}" PlaceholderText="Cari VPS, rule, file, pesan..."
+                         Width="300" Margin="12,0,8,0" VerticalAlignment="Center" />
+                <ComboBox Grid.Column="2" ItemsSource="{Binding StatusOptions}"
+                          SelectedItem="{Binding SelectedStatus, Mode=TwoWay}"
+                          Width="130" VerticalAlignment="Center" />
+
+                <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="20" Margin="0,10,0,0">
+                    <TextBlock Text="Waktu" Classes="small muted" Width="140" />
+                    <TextBlock Text="VPS" Classes="small muted" Width="120" />
+                    <TextBlock Text="Rule" Classes="small muted" Width="130" />
+                    <TextBlock Text="File lokal" Classes="small muted" Width="260" />
+                    <TextBlock Text="Ukuran" Classes="small muted" Width="80" />
+                    <TextBlock Text="Status" Classes="small muted" Width="80" />
+                    <TextBlock Text="Pesan" Classes="small muted" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <TextBlock Grid.Row="1" Text="Tidak ada log yang cocok dengan filter."
+                   Classes="muted" IsVisible="{Binding HasNoItems}" Margin="20" />
+
+        <ListBox Grid.Row="1" ItemsSource="{Binding Items}" IsVisible="{Binding HasItems}"
+                 Background="Transparent" BorderThickness="0" Padding="10,4">
+            <ListBox.Styles>
+                <Style Selector="ListBoxItem">
+                    <Setter Property="Padding" Value="6,4" />
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                </Style>
+            </ListBox.Styles>
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="models:TransferLogRecord">
+                    <Grid ColumnDefinitions="140,120,130,260,80,80,*" RowDefinitions="Auto,Auto">
+                        <TextBlock Text="{Binding TimestampText}" Classes="small muted" />
+                        <TextBlock Grid.Column="1" Text="{Binding VpsName}" Classes="small" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="2" Text="{Binding RuleName}" Classes="small" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="3" Text="{Binding LocalFilePath}" Classes="small" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="4" Text="{Binding FileSizeText}" Classes="small muted" />
+                        <TextBlock Grid.Column="5" Text="{Binding StatusLabel}"
+                                   Classes="status"
+                                   Classes.success="{Binding IsSuccess}"
+                                   Classes.failed="{Binding IsFailed}"
+                                   Classes.skipped="{Binding IsSkipped}" />
+                        <TextBlock Grid.Column="6" Text="{Binding Message}" Classes="small" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Row="1" Grid.ColumnSpan="7" Text="{Binding RemoteFilePath}" Classes="small muted"
+                                   IsVisible="{Binding HasMessage}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <Border Grid.Row="2" Padding="16,12" BorderBrush="#22808080" BorderThickness="0,1,0,0">
+            <Button Content="Tutup" Click="Close_Click" HorizontalAlignment="Right" Classes="primary" />
+        </Border>
+    </Grid>
+</Window>
