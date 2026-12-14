@@ -37,6 +37,7 @@ public partial class MainWindow : Window
     public MainWindow(IConfigStore configStore, IScpTransferService transferService, AppSettings? initialSettings = null)
     {
         InitializeComponent();
+        VersionTextBlock.Text = GetAppVersion();
         RestoreWindowPlacement(initialSettings?.Window);
 
         _viewModel = new MainWindowViewModel(
@@ -53,6 +54,30 @@ public partial class MainWindow : Window
         AddHandler(KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Tunnel);
         LocalizationService.Instance.LanguageChanged += OnLanguageChanged;
         Opened += OnOpened;
+    }
+
+    private static string GetAppVersion()
+    {
+        var informationalVersion = typeof(MainWindow).Assembly
+            .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
+            .OfType<System.Reflection.AssemblyInformationalVersionAttribute>()
+            .FirstOrDefault()
+            ?.InformationalVersion;
+
+        if (!string.IsNullOrWhiteSpace(informationalVersion))
+        {
+            // Strip source revision metadata (e.g. "1.0.0+abc123").
+            var plusIndex = informationalVersion.IndexOf('+');
+            if (plusIndex >= 0)
+            {
+                informationalVersion = informationalVersion[..plusIndex];
+            }
+
+            return $"v{informationalVersion}";
+        }
+
+        var version = typeof(MainWindow).Assembly.GetName().Version;
+        return version is null ? string.Empty : $"v{version.ToString(3)}";
     }
 
     private void RestoreWindowPlacement(WindowPlacement? saved)

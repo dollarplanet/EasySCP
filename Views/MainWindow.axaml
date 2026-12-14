@@ -24,7 +24,13 @@
         <Border Grid.Row="0" Grid.ColumnSpan="2" Padding="18,14" BorderBrush="{DynamicResource AppHeaderBorder}" BorderThickness="0,0,0,1">
             <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Spacing="2">
-                    <TextBlock Text="Easy SCP" Classes="h1" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="Easy SCP" Classes="h1" />
+                        <TextBlock x:Name="VersionTextBlock"
+                                   Classes="small muted"
+                                   VerticalAlignment="Bottom"
+                                   Margin="0,0,0,3" />
+                    </StackPanel>
                     <TextBlock Text="{DynamicResource Main_Subtitle}"
                                Classes="small muted" />
                 </StackPanel>
