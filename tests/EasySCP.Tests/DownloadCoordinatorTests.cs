@@ -85,6 +85,31 @@ public sealed class DownloadCoordinatorTests
     }
 
     [Fact]
+    public async Task SaveAsync_PersistsThemeAndWindowPlacement()
+    {
+        using var fixture = new CoordinatorFixture();
+        fixture.Coordinator.Settings.Theme = ThemeService.Hacker;
+        fixture.Coordinator.SetWindowPlacement(new WindowPlacement
+        {
+            Width = 1280,
+            Height = 720,
+            X = 40,
+            Y = 60,
+            State = WindowPlacement.StateFullscreen
+        });
+
+        await fixture.Coordinator.SaveAsync();
+
+        var saved = fixture.Store.LastSavedSettings!;
+        Assert.Equal(ThemeService.Hacker, saved.Theme);
+        Assert.Equal(1280, saved.Window.Width);
+        Assert.Equal(720, saved.Window.Height);
+        Assert.Equal(40, saved.Window.X);
+        Assert.Equal(60, saved.Window.Y);
+        Assert.Equal(WindowPlacement.StateFullscreen, saved.Window.State);
+    }
+
+    [Fact]
     public async Task RunRule_RedactsPasswordFromUnexpectedErrors()
     {
         using var fixture = new CoordinatorFixture();

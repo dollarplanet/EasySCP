@@ -628,6 +628,15 @@ public sealed class DownloadCoordinator : IDisposable
         }
     }
 
+    public void SetWindowPlacement(WindowPlacement placement)
+    {
+        var normalized = WindowPlacementService.Normalize(placement);
+        lock (_settingsLock)
+        {
+            Settings.Window = normalized;
+        }
+    }
+
     public async Task SaveAsync(CancellationToken cancellationToken = default)
     {
         await _persistLock.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -848,6 +857,8 @@ public sealed class DownloadCoordinator : IDisposable
                 SchedulerTickSeconds = Settings.SchedulerTickSeconds,
                 MaxLogEntries = Settings.MaxLogEntries,
                 Language = Settings.Language,
+                Theme = ThemeService.Normalize(Settings.Theme),
+                Window = WindowPlacementService.Normalize(Settings.Window),
                 VpsProfiles = Settings.VpsProfiles.Select(profile => profile.Clone()).ToList(),
                 DownloadRules = Settings.DownloadRules.Select(rule =>
                 {

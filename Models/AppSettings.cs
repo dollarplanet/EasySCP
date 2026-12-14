@@ -12,6 +12,8 @@ public sealed class AppSettings
 
     public string Theme { get; set; } = "system";
 
+    public WindowPlacement Window { get; set; } = new();
+
     public List<VpsProfile> VpsProfiles { get; set; } = new();
 
     public List<DownloadRuleConfig> DownloadRules { get; set; } = new();

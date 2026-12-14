@@ -147,6 +147,7 @@ public sealed class JsonConfigStore : IConfigStore, IDisposable
             MaxLogEntries = dto.MaxLogEntries > 0 ? dto.MaxLogEntries : 1000,
             Language = string.IsNullOrWhiteSpace(dto.Language) ? "en" : dto.Language,
             Theme = ThemeService.Normalize(dto.Theme),
+            Window = MapWindowFromDto(dto.Window),
             DownloadRules = dto.DownloadRules ?? new List<DownloadRuleConfig>()
         };
 
@@ -201,6 +202,7 @@ public sealed class JsonConfigStore : IConfigStore, IDisposable
             MaxLogEntries = settings.MaxLogEntries,
             Language = settings.Language,
             Theme = ThemeService.Normalize(settings.Theme),
+            Window = MapWindowToDto(settings.Window),
             DownloadRules = settings.DownloadRules
         };
 
@@ -222,6 +224,36 @@ public sealed class JsonConfigStore : IConfigStore, IDisposable
         }
 
         return dto;
+    }
+
+    private static WindowPlacement MapWindowFromDto(WindowFileDto? dto)
+    {
+        if (dto is null)
+        {
+            return WindowPlacementService.Normalize(null);
+        }
+
+        return WindowPlacementService.Normalize(new WindowPlacement
+        {
+            Width = dto.Width,
+            Height = dto.Height,
+            X = dto.X,
+            Y = dto.Y,
+            State = dto.State ?? WindowPlacement.StateNormal
+        });
+    }
+
+    private static WindowFileDto MapWindowToDto(WindowPlacement? placement)
+    {
+        var normalized = WindowPlacementService.Normalize(placement);
+        return new WindowFileDto
+        {
+            Width = normalized.Width,
+            Height = normalized.Height,
+            X = normalized.X,
+            Y = normalized.Y,
+            State = normalized.State
+        };
     }
 
     private string? ProtectOrNull(string? value)
@@ -310,9 +342,24 @@ public sealed class JsonConfigStore : IConfigStore, IDisposable
 
         public string? Theme { get; set; }
 
+        public WindowFileDto? Window { get; set; }
+
         public List<VpsFileDto> VpsProfiles { get; set; } = new();
 
         public List<DownloadRuleConfig> DownloadRules { get; set; } = new();
+    }
+
+    private sealed class WindowFileDto
+    {
+        public double Width { get; set; }
+
+        public double Height { get; set; }
+
+        public int? X { get; set; }
+
+        public int? Y { get; set; }
+
+        public string? State { get; set; }
     }
 
     private sealed class VpsFileDto

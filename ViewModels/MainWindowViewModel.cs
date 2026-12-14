@@ -562,11 +562,54 @@ public partial class MainWindowViewModel : ObservableObject
         _ = SaveAsync();
     }
 
+    public void ApplyWindowPlacement(WindowPlacement placement)
+    {
+        if (_settings is null)
+        {
+            return;
+        }
+
+        var normalized = WindowPlacementService.Normalize(placement);
+        if (_coordinator is not null)
+        {
+            _coordinator.SetWindowPlacement(normalized);
+        }
+        else
+        {
+            _settings.Window = normalized;
+        }
+    }
+
+    public async Task SaveWindowPlacementAsync(WindowPlacement placement)
+    {
+        ApplyWindowPlacement(placement);
+        await SaveAsync();
+    }
+
     private async Task SaveAsync()
     {
+        if (_settings is null)
+        {
+            return;
+        }
+
         if (_coordinator is not null)
         {
             await _coordinator.SaveAsync(LifetimeToken);
+            return;
+        }
+
+        try
+        {
+            await _configStore.SaveConfigAsync(_settings, LifetimeToken);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            Dispatcher.UIThread.Post(() =>
+                SetStatusText(LocalizationService.Instance.Format("Coord_SaveFailed", ex.Message)));
         }
     }
 

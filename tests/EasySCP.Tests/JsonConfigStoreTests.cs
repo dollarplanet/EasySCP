@@ -129,6 +129,82 @@ public sealed class JsonConfigStoreTests
     }
 
     [Fact]
+    public async Task SaveAndLoad_PersistsWindowPlacement()
+    {
+        using var directory = new TempDirectory();
+        using var store = CreateStore(directory.Path);
+
+        var settings = BuildSettings();
+        settings.Window = new WindowPlacement
+        {
+            Width = 1440,
+            Height = 900,
+            X = -1200,
+            Y = 80,
+            State = WindowPlacement.StateMaximized
+        };
+        await store.SaveConfigAsync(settings);
+
+        using var reopened = CreateStore(directory.Path);
+        var loaded = await reopened.LoadAsync();
+
+        Assert.Equal(1440, loaded.Window.Width);
+        Assert.Equal(900, loaded.Window.Height);
+        Assert.Equal(-1200, loaded.Window.X);
+        Assert.Equal(80, loaded.Window.Y);
+        Assert.Equal(WindowPlacement.StateMaximized, loaded.Window.State);
+    }
+
+    [Fact]
+    public async Task LoadConfig_DefaultsWindowPlacementWhenMissing()
+    {
+        using var directory = new TempDirectory();
+        using var store = CreateStore(directory.Path);
+        await File.WriteAllTextAsync(store.ConfigFilePath, """
+            {
+              "vpsProfiles": [],
+              "downloadRules": []
+            }
+            """);
+
+        var loaded = await store.LoadAsync();
+
+        Assert.Equal(WindowPlacementService.DefaultWidth, loaded.Window.Width);
+        Assert.Equal(WindowPlacementService.DefaultHeight, loaded.Window.Height);
+        Assert.Null(loaded.Window.X);
+        Assert.Null(loaded.Window.Y);
+        Assert.Equal(WindowPlacement.StateNormal, loaded.Window.State);
+    }
+
+    [Fact]
+    public async Task LoadConfig_NormalizesInvalidWindowPlacement()
+    {
+        using var directory = new TempDirectory();
+        using var store = CreateStore(directory.Path);
+        await File.WriteAllTextAsync(store.ConfigFilePath, """
+            {
+              "window": {
+                "width": -10,
+                "height": 0,
+                "x": 100,
+                "y": 200,
+                "state": "minimized"
+              },
+              "vpsProfiles": [],
+              "downloadRules": []
+            }
+            """);
+
+        var loaded = await store.LoadAsync();
+
+        Assert.Equal(WindowPlacementService.DefaultWidth, loaded.Window.Width);
+        Assert.Equal(WindowPlacementService.DefaultHeight, loaded.Window.Height);
+        Assert.Equal(100, loaded.Window.X);
+        Assert.Equal(200, loaded.Window.Y);
+        Assert.Equal(WindowPlacement.StateNormal, loaded.Window.State);
+    }
+
+    [Fact]
     public async Task SaveLogs_WritesSeparateLogFile()
     {
         using var directory = new TempDirectory();
