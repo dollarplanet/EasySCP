@@ -5,6 +5,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>packaging/windows/easyscp.ico</ApplicationIcon>
+    <AssemblyName>EasySCP</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>
@@ -28,6 +30,17 @@
   <ItemGroup>
     <EmbeddedResource Include="Localization/*.json" />
   </ItemGroup>
+
+  <!-- Native SkiaSharp/HarfBuzzSharp packages ship large .pdb files. Keep them out of
+       single-file publishes so the output is truly one executable. -->
+  <Target Name="RemovePdbsFromSingleFilePublish"
+          AfterTargets="ComputeResolvedFilesToPublishList"
+          Condition="'$(PublishSingleFile)' == 'true'">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+                             Condition="'%(Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
 
   <ItemGroup>
     <!-- The xUnit project lives inside this repository; keep its sources out of the app build. -->
